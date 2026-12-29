@@ -45,6 +45,7 @@ import { latexToDocxMath } from './mathToOmml';
 import { extractEditorialBlocks, parseAbbreviations } from './editorialBlocks';
 import {
   extractMultiParagraphFootnotes,
+  isNonNumberedChapterHeading,
   resolveTableCaptionsAndCrossRefs,
   type ParsedFootnote,
   type TableCaptionMeta,
@@ -936,7 +937,9 @@ export async function compileProjectToDocx(
   };
 
   const headingCounters: number[] = [0, 0, 0, 0];
+  let h1SeenCount = 0;
   let chapterCount = 0;
+  let inNonNumberedChapter = false;
   let figureCount = 0;
   let chartCount = 0;
   let tableCount = 0;
@@ -1178,16 +1181,20 @@ export async function compileProjectToDocx(
       const levelNum = Math.min(4, Math.max(1, Number(token.tag.replace('h', '')))) as 1 | 2 | 3 | 4;
       const inlineToken = tokens[i + 1];
       const hRaw = inlineToken?.content?.trim() ?? '';
-      const isFirstChapter = levelNum === 1 && chapterCount === 0;
+      const isFirstChapter = levelNum === 1 && h1SeenCount === 0;
       let combinedSubtitle: string | undefined;
       let advance = 3;
 
       if (levelNum === 1) {
         popRedundantPageBreak();
-        chapterCount += 1;
-        chapterFigureCount = 0;
-        chapterChartCount = 0;
-        chapterTableCount = 0;
+        h1SeenCount += 1;
+        inNonNumberedChapter = isNonNumberedChapterHeading(hRaw);
+        if (!inNonNumberedChapter) {
+          chapterCount += 1;
+          chapterFigureCount = 0;
+          chapterChartCount = 0;
+          chapterTableCount = 0;
+        }
         if (splitOnOddChapter && !isFirstChapter && currentChunk.length > 0) {
           currentChunk = [];
           chapterChunks.push(currentChunk);
@@ -1298,6 +1305,7 @@ export async function compileProjectToDocx(
             chapterFigureCount += 1;
           }
 
+          const activeChapterNum = inNonNumberedChapter ? 0 : chapterCount;
           const captionPara = new Paragraph({
             style: 'Caption',
             bidirectional: isRtl,
@@ -1319,8 +1327,8 @@ export async function compileProjectToDocx(
             children: buildSeqCaptionChildren(
               isChart ? 'chart' : 'figure',
               style,
-              chapterCount,
-              style.editorial.chapterPrefixedCaptions && chapterCount > 0
+              activeChapterNum,
+              style.editorial.chapterPrefixedCaptions && activeChapterNum > 0
                 ? isChart
                   ? chapterChartCount
                   : chapterFigureCount
@@ -1716,6 +1724,7 @@ export async function compileProjectToDocx(
       });
 
       if (shouldEmitTableCaption) {
+        const activeTableChapterNum = inNonNumberedChapter ? 0 : chapterCount;
         const tableCaption = new Paragraph({
           style: 'Caption',
           bidirectional: isRtl,
@@ -1733,8 +1742,8 @@ export async function compileProjectToDocx(
           children: buildSeqCaptionChildren(
             'table',
             style,
-            chapterCount,
-            style.editorial.chapterPrefixedCaptions && chapterCount > 0
+            activeTableChapterNum,
+            style.editorial.chapterPrefixedCaptions && activeTableChapterNum > 0
               ? chapterTableCount
               : tableCount,
             captionMeta?.title,
@@ -2615,9 +2624,9 @@ export async function compileProjectToDocx(
       ),
       new TableOfContents('', {
         hyperlink: true,
-        // Books include H1 (Parts/Preface) + H2 (Chapters) only; H3 subheadings stay out of TOC.
+        // Books include H1 (Parts/Preface/Chapters) only; H2/H3 subheadings stay out of TOC.
         // Theses include H1–H3 per university guidelines.
-        headingStyleRange: thesis.enabled ? '1-3' : '1-2',
+        headingStyleRange: thesis.enabled ? '1-3' : '1-1',
       }),
     ];
 

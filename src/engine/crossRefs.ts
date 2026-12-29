@@ -1,6 +1,20 @@
 import type { BookStyleConfig } from '../types/book';
 import { formatNumber } from './orthography';
 
+/**
+ * Identifies unnumbered front-matter / back-matter H1 headings (such as Preface,
+ * Introduction, Conclusion, About the Authors, Appendix, References) so they do
+ * not shift chapter-prefixed table/figure/chart numbering when enabled.
+ */
+const NON_NUMBERED_CHAPTER_RE =
+  /^(?:پیشگفتار|مقدمه|دیباچه|سخن\s+(?:مترجم|ناشر|نویسنده|مؤلف)|سرآغاز|سپاسگزاری|قدردانی|نتیجه[\u200C\s]?گیری|جمع[\u200C\s]?بندی|پس[\u200C\s]?گفتار|پیوست(?:[\u200C\s]?ها)?|درباره\s+نویسنده(?:گان)?|درباره\s+نویسندگان|یادداشت(?:[\u200C\s]?ها)?|منابع(?:\s+و\s+مآخذ)?|نمایه|واژه[\u200C\s]?نامه|preface|foreword|prologue|epilogue|introduction|conclusion|afterword|about\s+the\s+authors?|acknowledg(?:e)?ments?|appendix|appendices|notes|references|bibliography|index)(?:[\s:：\-–—]|$)/i;
+
+export function isNonNumberedChapterHeading(rawTitle: string): boolean {
+  const clean = rawTitle.trim().replace(/^#+\s*/, '').replace(/^\*\*|\*\*$/g, '').trim();
+  if (!clean) return false;
+  return NON_NUMBERED_CHAPTER_RE.test(clean);
+}
+
 export interface ParsedFootnote {
   id: number;
   paragraphs: string[];
@@ -100,6 +114,7 @@ export function resolveTableCaptionsAndCrossRefs(
   const outLines: string[] = [];
 
   let chapterCount = 0;
+  let inNonNumberedChapter = false;
   let tableCount = 0;
   let chapterTableCount = 0;
   let figureCount = 0;
@@ -113,7 +128,7 @@ export function resolveTableCaptionsAndCrossRefs(
   let pendingTableCaptionLabelId: string | undefined;
 
   const formatNum = (globalCount: number, chapterLocalCount: number): string => {
-    if (style.editorial.chapterPrefixedCaptions && chapterCount > 0) {
+    if (style.editorial.chapterPrefixedCaptions && !inNonNumberedChapter && chapterCount > 0) {
       return `${formatNumber(chapterCount, style.numerals)}-${formatNumber(chapterLocalCount, style.numerals)}`;
     }
     return formatNumber(globalCount, style.numerals);
@@ -137,10 +152,14 @@ export function resolveTableCaptionsAndCrossRefs(
     }
 
     if (/^#\s+/.test(line)) {
-      chapterCount += 1;
-      chapterTableCount = 0;
-      chapterFigureCount = 0;
-      chapterChartCount = 0;
+      const hTitle = line.replace(/^#\s+/, '').trim();
+      inNonNumberedChapter = isNonNumberedChapterHeading(hTitle);
+      if (!inNonNumberedChapter) {
+        chapterCount += 1;
+        chapterTableCount = 0;
+        chapterFigureCount = 0;
+        chapterChartCount = 0;
+      }
       outLines.push(line);
       i += 1;
       continue;
