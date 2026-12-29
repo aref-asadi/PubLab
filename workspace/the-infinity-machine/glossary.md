@@ -1,6 +1,6 @@
 # واژه‌نامه یکپارچه کتاب «ماشین بی‌نهایت»
 
-این واژه‌نامه معادل‌های ثابت اصطلاحات کلیدی، نام‌های خاص و مفاهیم فنی و کسب‌وکاری کتاب *The Infinity Machine* اثر سباستین مالابی را ثبت می‌کند تا یکپارچگی متن در تمام فصل‌ها حفظ شود.
+این واژه‌نامه معادل‌های ثابت اصطلاحات کلیدی، نام‌های خاص و مفاهیم فنی و کسب‌وکاری کتاب *The Infinity Machine* اثر سباستین مالابی را ثبت می‌کند تا یکپارچگی متن در تمام ۲۷ بخش و فصل کتاب حفظ شود.
 
 ## اصطلاحات فنی و هوش مصنوعی
 
@@ -11,63 +11,71 @@
 | Superintelligence | ابرهوش / ابرهوش ماشینی |
 | Deep Learning | یادگیری عمیق |
 | Reinforcement Learning (RL) | یادگیری تقویتی |
+| Reinforcement Learning from Human Feedback (RLHF) | یادگیری تقویتی از بازخورد انسانی (RLHF) |
+| Supervised Learning / Fine-Tuning | یادگیری با نظارت / تنظیم دقیق با نظارت |
+| Self-Supervised Learning | یادگیری خودنظارتی |
 | Neural Network | شبکه عصبی |
+| Convolutional Neural Network (CNN) | شبکه عصبی کانولوشنی |
+| Recurrent Neural Network (RNN) | شبکه عصبی بازگشتی |
+| Residual Neural Network (ResNet) | شبکه عصبی باقی‌مانده |
 | Deep Belief Network | شبکه باور عمیق |
 | Deep-Q Network (DQN) | شبکه کیو-عمیق (DQN) |
-| Q-learning | کیو-لرنینگ (یادگیری Q) |
-| Q-table | جدول Q |
-| Q-value | مقدار Q |
-| Symbolic AI / Symbolic Programming | هوش مصنوعی نمادین / برنامه‌نویسی نمادین |
-| First-order Logic | منطق مرتبه اول |
-| Deduction / Deductive | قیاس / قیاسی |
-| Induction / Inductive | استقرا / استقرایی |
-| Problem of Induction | مسئله استقرا |
-| Pattern Recognition | بازشناسی الگو |
-| Heuristics | میان‌برهای ذهنی (اکتشاف‌ها) |
-| Agent | عامل (هوشمند) |
-| Value Function | تابع ارزش |
-| Policy | سیاست (تصمیم‌گیری) |
+| Q-learning / Q-table / Q-value | کیو-لرنینگ / جدول Q / مقدار Q |
+| Transformer | ترنسفورمر |
+| Attention | توجه |
+| Token / Vector / Word Embedding | توکن / بردار / جاسازی واژه |
+| Context Window | پنجره بافتار |
+| Mixture of Experts | ترکیب متخصصان |
+| Few-shot Prompting | پرامپت کم‌نمونه |
+| Chain-of-Thought Prompting | پرامپت زنجیره تفکر |
+| Thinking Tokens | توکن‌های تفکر |
+| Test-Time Compute | محاسبه زمان آزمون |
+| Post-Training / Pretraining | پس‌آموزش / پیش‌آموزش |
+| Alignment / Superalignment | هم‌سویی / ابَراِهم‌سویی |
+| Mechanistic Interpretability | تفسیرپذیری مکانیکی |
+| Reward Hacking | هک کردن پاداش |
+| Red-Teaming | تیم قرمز |
+| Data Wall | دیوار داده |
+| Symbolic AI / First-order Logic | هوش مصنوعی نمادین / منطق مرتبه اول |
+| Deduction / Induction | قیاس / استقرا |
+| Pattern Recognition / Heuristics | بازشناسی الگو / میان‌برهای ذهنی (اکتشاف‌ها) |
+| Agent / Policy Net / Value Net | عامل (هوشمند) / شبکه سیاست / شبکه ارزش |
+| Monte Carlo Tree Search (MCTS) | جست‌وجوی درختی مونت‌کارلو |
+| Alpha-Beta Pruning | هرس آلفا-بتا |
+| Self-Play | خودبازی |
 | Memory Replay | بازپخش حافظه |
-| Finite-state Machine | ماشین حالات متناهی |
-| Tree Search | جست‌وجوی درختی |
-| Pruning | هرس کردن (شاخه‌ها) |
-| Parameters | پارامترها |
-| Weights and Biases | وزن‌ها و بایاس‌ها |
-| Supervised Learning | یادگیری با نظارت |
-| Graphics Processing Unit (GPU) | پردازنده گرافیکی (GPU) |
+| Finite-State Machine | ماشین حالات متناهی |
+| Parameters / Weights and Biases | پارامترها / وزن‌ها و بایاس‌ها |
+| GPU / TPU | پردازنده گرافیکی (GPU) / واحد پردازش تانسوری (TPU) |
 | Large Language Model (LLM) | مدل زبانی بزرگ |
+| Multimodality | چندوجهی بودن |
 | Grounded (in reality) | ریشه‌دار (در واقعیت) |
-| Singularity | تکینگی |
-| Singularitarian | تکینگی‌باور |
-| Transhumanism | ترابشریت |
-| Computer Vision | بینایی ماشین |
-| Deepfake | جعل عمیق (دیپ‌فیک) |
-| Moore's Law | قانون مور |
-| Exaflop | اگزافلاپ |
-| Hippocampus | هیپوکامپ |
-| Neocortex | نئوکورتکس (نوقشر) |
-| Prefrontal Cortex | قشر پیش‌پیشانی |
+| Emergent Properties | ویژگی‌های نوپدید |
+| Protein Folding / Distogram | تاخوردگی پروتئین / دیستوگرام |
+| X-ray Crystallography | بلورنگاری پرتو ایکس |
+| Singularity / Singularitarian / Transhumanism | تکینگی / تکینگی‌باور / ترابشریت |
+| Moore's Law / Planck Scale | قانون مور / مقیاس پلانک |
+| Hippocampus / Neocortex / Prefrontal Cortex | هیپوکامپ / نئوکورتکس / قشر پیش‌پیشانی |
 
-## اصطلاحات کسب‌وکار، سرمایه‌گذاری و اکوسیستم
+## اصطلاحات کسب‌وکار، حکمرانی و اکوسیستم
 
 | اصطلاح انگلیسی | معادل فارسی ثابت |
 |---|---|
-| Venture Capital (VC) / Venture Capitalist | سرمایه‌گذاری خطرپذیر / سرمایه‌گذار خطرپذیر |
-| Angel Investor | سرمایه‌گذار فرشته |
-| Series B / Series C | دور سرمایه‌گذاری سری B / سری C |
-| Equity | سهام / سهم مالکیت |
-| Valuation | ارزش‌گذاری |
-| Runway | باند مالی (فرصت نقدینگی) |
-| Allocation | سهمیه سرمایه‌گذاری |
-| Contrarian | خلاف‌جریان / مخالف جریان غالب |
-| Post-scarcity | پساکمیابی |
-| Universal Basic Income (UBI) | درآمد پایه همگانی |
-| Universal Basic Provision | تأمین پایه همگانی |
-| Deep-tech | فناوری عمیق (دیپ‌تک) |
-| Ingenuity Gap | شکاف نبوغ |
-| Existence Proof | برهان وجودی |
+| Venture Capital (VC) / Angel Investor | سرمایه‌گذاری خطرپذیر / سرمایه‌گذار فرشته |
+| Series B / Series C / Valuation | دور سرمایه‌گذاری سری B / سری C / ارزش‌گذاری |
+| Equity / Runway / Allocation | سهام / باند مالی / سهمیه سرمایه‌گذاری |
+| Spin-out / Spin-in | جدایی (بیرونی) / ادغام درونی |
+| Contrarian | خلاف‌جریان |
+| Innovator's Dilemma | معمای نوآور |
+| Technological Determinism | جبر فناورانه |
+| Singleton | تک‌مرکزی |
+| Open-Weight Models | مدل‌های وزن‌باز |
+| Global Interest Company | شرکت منافع جهانی |
+| Post-Scarcity / Superabundance | پساکمیابی / ابرفراوانی |
+| Universal Basic Income / Provision | درآمد پایه همگانی / تأمین پایه همگانی |
+| Deep-Tech / Ingenuity Gap / Existence Proof | فناوری عمیق / شکاف نبوغ / برهان وجودی |
 
-## نام‌های خاص، شرکت‌ها، بازی‌ها و آثار
+## نام‌های خاص، شرکت‌ها، مدل‌ها و آثار
 
 | نام انگلیسی | معادل فارسی ثابت |
 |---|---|
@@ -77,44 +85,29 @@
 | David Silver | دیوید سیلور |
 | Peter Molyneux | پیتر مولینیو |
 | Geoffrey Hinton | جفری هینتون |
+| Yoshua Bengio | یوشوا بنجیو |
+| Yann LeCun | یان لوکان |
 | Richard Sutton | ریچارد ساتن |
 | Vlad Mnih | ولاد منیه |
 | Koray Kavukcuoglu | کورای کاووکچواوغلو |
-| Daan Wierstra | دان ویرسترا |
-| Dharshan Kumaran | دارشان کوماران |
-| Eleanor Maguire | النور مگوایر |
-| Peter Thiel | پیتر تیل |
-| Luke Nosek | لوک نوسک |
-| Elon Musk | ایلان ماسک |
-| Larry Page | لری پیج |
-| Sergey Brin | سرگئی برین |
-| Alan Eustace | آلن یوستس |
-| Patrick Pichette | پاتریک پیشِت |
-| Solina Chau | سولینا چائو |
-| Li Ka-shing | لی کا-شینگ |
-| David Gammon | دیوید گمون |
-| Jaan Tallinn | یان تالین |
-| Ben Goertzel | بن گورتزل |
-| Ray Kurzweil | ری کرزویل |
-| Eliezer Yudkowsky | الیزر یودکوفسکی |
+| Oriol Vinyals | اوریول وینیالس |
+| John Jumper | جان جامپر |
+| Geoffrey Irving | جفری اروینگ |
+| Jack Rae | جک ری |
+| Noam Shazeer | نوآم شازیر |
 | Ilya Sutskever | ایلیا سوتسکِور |
-| Alex Krizhevsky | الکس کریژفسکی |
-| Yann LeCun | یان لوکان |
-| Tomaso Poggio | توماسو پوجیو |
-| John Daugman | جان داگمن |
-| Claude Shannon | کلود شانون |
-| Alan Turing | آلن تورینگ |
-| DeepMind | دیپ‌مایند |
-| Founders Fund | فاوندرز فاند |
-| Bullfrog | بول‌فراگ |
-| Elixir Studios | الیکسیر |
-| Gatsby Computational Neuroscience Unit | واحد علوم اعصاب محاسباتی گتسبی |
-| Singularity Summit | نشست تکینگی |
-| Mind Sports Olympiad | المپیاد ورزش‌های فکری |
-| Go | بازی گو |
-| Theme Park | تیم پارک (*Theme Park*) |
-| Black & White | سیاه و سفید (*Black & White*) |
-| Republic: The Revolution | جمهوری: انقلاب (*Republic: The Revolution*) |
-| Ender's Game | بازی اِندِر (*Ender's Game*) |
-| Gödel, Escher, Bach | گودل، اشر، باخ (*Gödel, Escher, Bach*) |
+| Sam Altman | سم آلتمن |
+| Dario Amodei | داریو آمودی |
+| Sundar Pichai | سوندار پیچای |
+| Larry Page / Sergey Brin | لری پیج / سرگئی برین |
+| Jeff Dean | جف دین |
+| Peter Thiel / Luke Nosek | پیتر تیل / لوک نوسک |
+| Elon Musk | ایلان ماسک |
+| Reid Hoffman | رید هافمن |
+| Alan Turing / Claude Shannon | آلن تورینگ / کلود شانون |
+| DeepMind / Google DeepMind | دیپ‌مایند / گوگل دیپ‌مایند |
+| OpenAI / Anthropic / DeepSeek | اوپن‌ای‌آی / آنتروپیک / دیپ‌سیک |
+| AlphaGo / AlphaZero / AlphaStar / AlphaFold / AlphaProof | آلفاگو / آلفازیرو / آلفااستار / آلفافولد / آلفاپروف |
+| Gemini / Bard / Sparrow / Gopher / Chinchilla | جمینی / بارد / اسپارو / گوفر / چینچیلا |
+| ChatGPT / GPT / Sora / Claude / Llama | چت‌جی‌پی‌تی / GPT / سورا / کلود / لاما |
 | The Infinity Machine | ماشین بی‌نهایت |
