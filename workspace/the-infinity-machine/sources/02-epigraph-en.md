@@ -1,0 +1,3 @@
+What we are creating now is a monster whose influence is going to change history, provided there is any history left, yet it would be impossible not to see it through, not only for military reasons, but it would also be unethical from the point of view of the scientists not to do what they know is feasible, no matter what terrible consequences it may have. And this is only the beginning! The energy source which is now being made available will make scientists the most hated and the most wanted citizens of any country.
+
+## -John von Neumann, while working on the atom bomb, 1945
