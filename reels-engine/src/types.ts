@@ -11,6 +11,7 @@ export interface ReelTheme {
   accent: string;
   text: string;
   muted: string;
+  secondaryAccent?: string;
 }
 
 export interface CaptionWord {
@@ -25,7 +26,38 @@ export interface CaptionStyle {
   highlightText?: string;
 }
 
+export type MotionVisualType =
+  | 'kinetic-stat'
+  | 'versus-split'
+  | 'concept-diagram'
+  | 'quote-spotlight'
+  | 'key-points'
+  | 'kinetic-headline';
+
+export interface SlideVisual {
+  type: MotionVisualType;
+  /** Main big metric/symbol for kinetic-stat (e.g. "۰ → ۱" or "۹۵٪") */
+  metric?: string;
+  /** Caption under metric or spotlight label */
+  label?: string;
+  /** Left/negative side for versus-split */
+  leftTitle?: string;
+  leftSubtitle?: string;
+  /** Right/positive side for versus-split */
+  rightTitle?: string;
+  rightSubtitle?: string;
+  /** Ordered nodes for concept-diagram or staggered bullets for key-points (2-4 short items) */
+  items?: string[];
+  /** Author/source tag for quote-spotlight */
+  attribution?: string;
+  /** Optional subtle badge text */
+  badge?: string;
+}
+
 export interface SlideMediaFields {
+  /** Preferred: code-driven programmatic motion graphic (zero external files, zero AI slop) */
+  visual?: SlideVisual;
+  /** Optional local media file inside workspace/<book>/content/media/ (e.g. Veo/Sora .mp4 or custom .svg) */
   media?: string;
   mediaType?: 'image' | 'video';
   mediaPrompt?: string;

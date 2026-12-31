@@ -52,7 +52,6 @@ function loadInitialRepoConfig(): RepoConfig {
     if (saved) {
       return { ...defaults, ...JSON.parse(saved) };
     }
-    // Try to reuse token/owner if user already configured PubLab GitHub Workspace
     for (let i = 0; i < localStorage.length; i++) {
       const k = localStorage.key(i);
       if (!k || !k.toLowerCase().includes('github')) continue;
@@ -118,7 +117,7 @@ export const ContentPromptStudio: React.FC = () => {
   const [errorMsg, setErrorMsg] = useState('');
 
   const [agentMode, setAgentMode] = useState<ContentAgentMode>('gemini-mcp');
-  const [visualMode, setVisualMode] = useState<ContentVisualMode>('native-images');
+  const [visualMode, setVisualMode] = useState<ContentVisualMode>('motion-graphics');
   const [tone, setTone] = useState<ContentTone>('contrarian');
   const [batchMode, setBatchMode] = useState<ContentBatchMode>('per-chapter');
   const [targetDurationSec, setTargetDurationSec] = useState<number>(55);
@@ -126,7 +125,6 @@ export const ContentPromptStudio: React.FC = () => {
   const [extraNotes, setExtraNotes] = useState<string>('');
   const [copied, setCopied] = useState(false);
 
-  // Portal button smoothly into PubLab's existing .topbar-brand if available
   useEffect(() => {
     const findTarget = () => document.querySelector('.topbar-brand');
     const existing = findTarget();
@@ -326,10 +324,10 @@ export const ContentPromptStudio: React.FC = () => {
               <div className="cps-header-title">
                 <Sparkles size={20} color="#6d28d9" />
                 <div>
-                  <h2>استودیوی پرامپت تولید محتوا (ریلز PubLab)</h2>
+                  <h2>استودیوی پرامپت تولید محتوا (موشن‌گرافیک PubLab)</h2>
                   <p>
-                    کتاب و فصل‌های دلخواه را انتخاب کنید تا پرامپت دقیق و آماده برای Gemini MCP،
-                    Gemini Task یا Codex تولید شود.
+                    کتاب و فصل‌های دلخواه را انتخاب کنید تا پرامپت دقیق موشن‌گرافیک برای Gemini MCP،
+                    Gemini Task یا Codex تولید شود (فقط یک فایل JSON، بدون عکس AI).
                   </p>
                 </div>
               </div>
@@ -349,7 +347,6 @@ export const ContentPromptStudio: React.FC = () => {
             </div>
 
             <div className="cps-body">
-              {/* Right Column (in RTL): Book, Chapters & Options */}
               <div className="cps-col cps-col-left">
                 {showRepoSettings && (
                   <div className="cps-section">
@@ -415,7 +412,6 @@ export const ContentPromptStudio: React.FC = () => {
 
                 {errorMsg && <div className="cps-alert">{errorMsg}</div>}
 
-                {/* Book selector */}
                 <div className="cps-section">
                   <div className="cps-section-head">
                     <span>۱. انتخاب پروژه / کتاب ({books.length})</span>
@@ -445,7 +441,6 @@ export const ContentPromptStudio: React.FC = () => {
                   </div>
                 </div>
 
-                {/* Chapters multi-select */}
                 <div className="cps-section">
                   <div className="cps-section-head">
                     <span>
@@ -523,10 +518,9 @@ export const ContentPromptStudio: React.FC = () => {
                   </div>
                 </div>
 
-                {/* Production options */}
                 <div className="cps-section">
                   <div className="cps-section-head">
-                    <span>۳. تنظیمات ایجنت و سبک ریلز</span>
+                    <span>۳. تنظیمات ایجنت و سبک موشن‌گرافیک</span>
                   </div>
                   <div className="cps-grid-2">
                     <div className="cps-field">
@@ -541,14 +535,16 @@ export const ContentPromptStudio: React.FC = () => {
                       </select>
                     </div>
                     <div className="cps-field">
-                      <label>منبع تصویر / ویدیو (مدل داخلی)</label>
+                      <label>سبک بصری ریلز</label>
                       <select
                         value={visualMode}
                         onChange={(e) => setVisualMode(e.target.value as ContentVisualMode)}
                       >
-                        <option value="native-images">تصویر مدل داخلی (Nano Banana / GPT)</option>
-                        <option value="native-video">کلیپ ویدیویی کوتاه (Veo / Sora)</option>
-                        <option value="editorial-svg">تصویرسازی ادیتوریال SVG خودکار</option>
+                        <option value="motion-graphics">
+                          موشن‌گرافیک تمام‌کد Remotion (پیشنهادی — بدون عکس AI)
+                        </option>
+                        <option value="native-video">موشن‌گرافیک + کلیپ ویدیویی (Veo / Sora)</option>
+                        <option value="editorial-svg">موشن‌گرافیک + تصویرسازی برداری SVG</option>
                       </select>
                     </div>
                     <div className="cps-field">
@@ -608,7 +604,7 @@ export const ContentPromptStudio: React.FC = () => {
                     <label>یادداشت اضافی برای ایجنت (اختیاری)</label>
                     <textarea
                       rows={2}
-                      placeholder="مثلاً: روی مثال شرکت PayPal تمرکز کن، یا در Gemini Task خروجی MP4 هم رندر بگیر..."
+                      placeholder="مثلاً: روی مثال شرکت PayPal تمرکز کن، یا پالت رنگی زمردی/طلایی استفاده کن..."
                       value={extraNotes}
                       onChange={(e) => setExtraNotes(e.target.value)}
                     />
@@ -616,7 +612,6 @@ export const ContentPromptStudio: React.FC = () => {
                 </div>
               </div>
 
-              {/* Left Column (in RTL): Live Prompt Output */}
               <div className="cps-col">
                 <div className="cps-actions">
                   <strong style={{ fontSize: 13.5 }}>پرامپت آماده برای ایجنت</strong>
@@ -652,8 +647,8 @@ export const ContentPromptStudio: React.FC = () => {
                 />
 
                 <div className="cps-muted">
-                  پس از اینکه ایجنت PR زد و مرج کردید، در ترمینال VS Code داخل پوشه{' '}
-                  <code>reels-engine/</code> فقط یک دستور بزنید:{' '}
+                  پس از مرج PR ایجنت، بدون نیاز به دانلود هیچ تصویری، داخل پوشه{' '}
+                  <code>reels-engine/</code> فقط بزنید:{' '}
                   <code dir="ltr">
                     npm run render -- ../workspace/{selectedBook || '<book>'}/content/&lt;reel&gt;.json
                   </code>

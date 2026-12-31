@@ -7,9 +7,10 @@
     "chapterTitle": "چالش آینده"
   },
   "theme": {
-    "background": "#0F172A",
-    "surface": "#1E293B",
+    "background": "#090E1A",
+    "surface": "#162033",
     "accent": "#F59E0B",
+    "secondaryAccent": "#38BDF8",
     "text": "#F8FAFC",
     "muted": "#CBD5E1"
   },
@@ -18,7 +19,12 @@
     "headline": "چرا کپی کردن از برندگان، شما را برنده نمی‌کند؟",
     "subheadline": "مهم‌ترین پرسش پیتر تیل در ابتدای کتاب از صفر به یک",
     "durationSec": 4.5,
-    "mediaPrompt": "Minimalist dark editorial illustration of a glowing golden vertical beam breaking upward from a dark grid, 9:16 vertical, high contrast, no text",
+    "visual": {
+      "type": "kinetic-stat",
+      "badge": "قانون اول پیتر تیل",
+      "metric": "0 → 1",
+      "label": "خلق ارزش نو در برابر تکرار"
+    },
     "narration": "چرا کپی کردن از برندگان، شما را برنده نمی‌کند؟ این مهم‌ترین پرسش پیتر تیل در ابتدای کتاب از صفر به یک است."
   },
   "scenes": [
@@ -29,7 +35,13 @@
       "body": "حرکت از ۱ به N یعنی تکرار؛ اما حرکت از ۰ به ۱ یعنی ساختن چیزی کاملاً نو.",
       "highlight": "جهانی‌سازی (۱ به N) در برابر فناوری (۰ به ۱)",
       "durationSec": 7.5,
-      "mediaPrompt": "Editorial illustration contrasting repeated horizontal gray blocks with a single golden arrow shooting vertically upward, dark navy background, 9:16, no text",
+      "visual": {
+        "type": "versus-split",
+        "rightTitle": "پیشرفت عمودی (۰ به ۱)",
+        "rightSubtitle": "خلق فناوری و بازار کاملاً جدید",
+        "leftTitle": "پیشرفت افقی (۱ به N)",
+        "leftSubtitle": "کپی‌برداری از مدل‌های تکراری"
+      },
       "narration": "حرکت از یک به ان یعنی تکرار چیزهایی که از قبل جواب داده‌اند؛ اما حرکت از صفر به یک، یعنی ساختن چیزی که قبلاً اصلاً وجود نداشته است."
     },
     {
@@ -38,17 +50,27 @@
       "title": "بیل گیتس بعدی سیستم‌عامل نمی‌سازد و لری پیج بعدی موتور جستجو نخواهد ساخت.",
       "body": "اگر از این افراد کپی می‌کنید، یعنی چیزی از آن‌ها یاد نگرفته‌اید.",
       "durationSec": 7.5,
-      "mediaPrompt": "Atmospheric minimalist dark studio background with subtle golden geometric rings and soft bokeh lighting, 9:16, no text",
+      "visual": {
+        "type": "quote-spotlight",
+        "attribution": "پیتر تیل — از صفر به یک"
+      },
       "narration": "پیتر تیل می‌گوید: بیل گیتس بعدی سیستم‌عامل نمی‌سازد و لری پیج بعدی موتور جستجو نخواهد ساخت."
     },
     {
       "type": "insight",
-      "tag": "جمع‌بندی فصل",
-      "title": "پرسش مصاحبه پیتر تیل",
-      "body": "چه حقیقت مهمی وجود دارد که افراد بسیار کمی با شما هم‌عقیده‌اند؟",
-      "highlight": "پاسخ این سوال، نقطه شروع یک ایده ۰ به ۱ است.",
+      "tag": "مدل ذهنی فصل",
+      "title": "مسیر رسیدن به یک ایده ۰ به ۱",
+      "body": "چه حقیقت مهمی وجود دارد که افراد بسیار کمی در مورد آن با شما هم‌عقیده‌اند؟",
+      "highlight": "پاسخ همین سوال، نقطه شروع یک انحصار خلاق است.",
       "durationSec": 7.5,
-      "mediaPrompt": "Minimalist golden compass pointing in an unconventional direction against a deep midnight indigo backdrop, 9:16, no text",
+      "visual": {
+        "type": "concept-diagram",
+        "items": [
+          "پرسش خلاف جریان (Contrarian Truth)",
+          "کشف راز پنهان بازار",
+          "ساخت فناوری ۰ به ۱"
+        ]
+      },
       "narration": "چه حقیقت مهمی وجود دارد که افراد بسیار کمی در مورد آن با شما هم‌عقیده‌اند؟ پاسخ همین سوال، نقطه شروع یک ایده صفر به یک است."
     }
   ],
@@ -56,7 +78,14 @@
     "headline": "کدام ایده امروز هنوز از ۰ به ۱ نرفته؟",
     "cta": "برای فصل بعدی ذخیره و دنبال کنید",
     "durationSec": 5,
-    "mediaPrompt": "Minimalist dark golden radial glow frame for book channel outro, calm editorial style, 9:16, no text",
+    "visual": {
+      "type": "key-points",
+      "items": [
+        "کپی نکن، خلق کن",
+        "به دنبال حقیقت‌های کم‌طرفدار باش",
+        "برای فصل دوم همراه PubLab بمان"
+      ]
+    },
     "narration": "به نظر شما کدام ایده امروز هنوز از صفر به یک نرفته؟ در کامنت بنویسید و برای فصل بعدی دنبال کنید."
   },
   "narration": "چرا کپی کردن از برندگان، شما را برنده نمی‌کند؟ پیتر تیل در ابتدای کتاب از صفر به یک تفاوت پیشرفت افقی و عمودی را توضیح می‌دهد...",
