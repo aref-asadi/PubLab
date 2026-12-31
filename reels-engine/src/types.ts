@@ -36,7 +36,7 @@ export type MotionVisualType =
 
 export interface SlideVisual {
   type: MotionVisualType;
-  /** Main big metric/symbol for kinetic-stat (e.g. "۰ → ۱" or "۹۵٪") */
+  /** Main big metric/symbol for kinetic-stat (e.g. "0 → 1" or "۹۵٪") */
   metric?: string;
   /** Caption under metric or spotlight label */
   label?: string;
@@ -95,6 +95,8 @@ export interface ReelData {
   book: BookMeta;
   theme: ReelTheme;
   fps: number;
+  /** Free zero-API Persian neural voice for automatic local/cloud TTS ("fa-IR-FaridNeural" | "fa-IR-DilaraNeural") */
+  voice?: string;
   audio?: string;
   music?: string;
   musicVolume?: number;
