@@ -1,4 +1,4 @@
-name: Deploy md-book to GitHub Pages
+name: Deploy PubLab to GitHub Pages
 
 on:
   push:
