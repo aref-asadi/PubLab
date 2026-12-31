@@ -199,7 +199,7 @@ export const App: React.FC = () => {
       // One-time migration (v27): refresh PubLab preset in IndexedDB so mirror margins,
       // mirrored outer headers/page numbers, Persian-alpha front matter, chapter-prefixed
       // captions, and scaled Latin font size take effect immediately.
-      const publabMigrationKey = 'mdbook_publab_v27_clean';
+      const publabMigrationKey = 'publab_preset_v27_clean';
       if (!localStorage.getItem(publabMigrationKey)) {
         if (presets.some((pr) => pr.id === 'book-startuplab-editorial')) {
           await deleteCustomPreset('book-startuplab-editorial');
@@ -428,7 +428,7 @@ export const App: React.FC = () => {
 
   const handleExportZip = async () => {
     const blob = await exportProjectZip(project);
-    downloadBlob(blob, `${project.name || 'PubLab'}.mdbook.zip`);
+    downloadBlob(blob, `${project.name || 'PubLab'}.publab.zip`);
     setStatusMsg('بکاپ کامل پروژه (شامل تصاویر و فونت‌ها) ذخیره شد.');
   };
 
@@ -471,7 +471,7 @@ export const App: React.FC = () => {
       /[/\\?%*:|"<>]/g,
       '-'
     );
-    downloadBlob(blob, `${safeName}.mdbook-preset.json`);
+    downloadBlob(blob, `${safeName}.publab-preset.json`);
     setStatusMsg(`پریست «${preset.localizedName}» به فرمت JSON دانلود شد.`);
   };
 
@@ -586,7 +586,7 @@ export const App: React.FC = () => {
             type="button"
             className="btn"
             onClick={() => zipInputRef.current?.click()}
-            title="بازیابی بکاپ .mdbook.zip"
+            title="بازیابی بکاپ .publab.zip"
           >
             <FolderInput size={15} />
             <span>ورود ZIP</span>
@@ -594,7 +594,7 @@ export const App: React.FC = () => {
           <input
             ref={zipInputRef}
             type="file"
-            accept=".zip"
+            accept=".zip,.publab.zip"
             style={{ display: 'none' }}
             onChange={(e) => {
               const file = e.target.files?.[0];

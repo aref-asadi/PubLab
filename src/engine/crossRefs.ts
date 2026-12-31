@@ -172,9 +172,9 @@ export function resolveTableCaptionsAndCrossRefs(
       const isAfterTableOrNote =
         prevIdx >= 0 &&
         (/^\|.+\|/.test(outLines[prevIdx].trim()) ||
-          /<!--\s*MDBOOK_TNOTE_\d+\s*-->/.test(outLines[prevIdx].trim()));
+          /<!--\s*PUBLAB_TNOTE_\d+\s*-->/.test(outLines[prevIdx].trim()));
       if (isAfterTableOrNote) {
-        const noteId = `MDBOOK_TNOTE_${++noteSeq}`;
+        const noteId = `PUBLAB_TNOTE_${++noteSeq}`;
         tableNotesById.set(noteId, tblNoteMatch[1].trim());
         outLines.push(`<!-- ${noteId} -->`);
         i += 1;
@@ -210,7 +210,7 @@ export function resolveTableCaptionsAndCrossRefs(
         }
       }
 
-      const tokenId = `MDBOOK_TCAP_${++captionSeq}`;
+      const tokenId = `PUBLAB_TCAP_${++captionSeq}`;
       tableCaptionsById.set(tokenId, { title: rawTitle, labelId, ltr, compact });
 
       let prevIdx = outLines.length - 1;

@@ -21,7 +21,7 @@ export interface ReferenceTemplateAsset {
   buffer: ArrayBuffer;
 }
 
-interface MdBookDBSchema extends DBSchema {
+interface PubLabDBSchema extends DBSchema {
   projects: {
     key: string;
     value: BookProject;
@@ -46,14 +46,14 @@ interface MdBookDBSchema extends DBSchema {
   };
 }
 
-const DB_NAME = 'md-book-studio-db';
+const DB_NAME = 'publab-studio-db';
 const DB_VERSION = 2;
 
-let dbPromise: Promise<IDBPDatabase<MdBookDBSchema>> | null = null;
+let dbPromise: Promise<IDBPDatabase<PubLabDBSchema>> | null = null;
 
-export function getDB(): Promise<IDBPDatabase<MdBookDBSchema>> {
+export function getDB(): Promise<IDBPDatabase<PubLabDBSchema>> {
   if (!dbPromise) {
-    dbPromise = openDB<MdBookDBSchema>(DB_NAME, DB_VERSION, {
+    dbPromise = openDB<PubLabDBSchema>(DB_NAME, DB_VERSION, {
       upgrade(db) {
         if (!db.objectStoreNames.contains('projects')) {
           const projectStore = db.createObjectStore('projects', { keyPath: 'id' });

@@ -1,7 +1,7 @@
 import type { BookStyleConfig, TypographyPreset } from '../types/book';
 
 export interface PresetExportEnvelope {
-  schema: 'publab-preset/v1' | 'md-book-preset/v1';
+  schema: 'publab-preset/v1';
   exportedAt: string;
   preset: TypographyPreset;
 }
@@ -21,7 +21,7 @@ export function buildPresetJsonBlob(preset: TypographyPreset): Blob {
 }
 
 /**
- * Parses and validates an uploaded `.publab-preset.json` / `.mdbook-preset.json` (or raw BookStyleConfig JSON).
+ * Parses and validates an uploaded `.publab-preset.json` (or raw BookStyleConfig JSON).
  */
 export function parsePresetJson(rawText: string, fallbackName: string): TypographyPreset {
   const parsed = JSON.parse(rawText) as Partial<PresetExportEnvelope> & {
@@ -36,6 +36,10 @@ export function parsePresetJson(rawText: string, fallbackName: string): Typograp
     category?: 'book' | 'academic';
   };
 
+  if (parsed.schema !== undefined && parsed.schema !== 'publab-preset/v1') {
+    throw new Error('نسخهٔ فایل پریست PubLab پشتیبانی نمی‌شود.');
+  }
+
   const candidatePreset = parsed.preset ?? (parsed.config ? parsed : null);
   const config =
     candidatePreset?.config ??
@@ -48,7 +52,7 @@ export function parsePresetJson(rawText: string, fallbackName: string): Typograp
   const cleanName = (
     candidatePreset?.localizedName ||
     candidatePreset?.name ||
-    fallbackName.replace(/\.(?:publab|mdbook)-preset\.json$|\.json$/i, '')
+    fallbackName.replace(/(?:\.publab-preset)?\.json$/i, '')
   ).trim();
 
   return {
