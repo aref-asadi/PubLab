@@ -86,7 +86,7 @@ export function buildContentProductionPrompt(opts: ContentPromptOptions): string
       `- در پایان این ۳ مورد را تمیز و آماده تحویل بده:`,
       `  1. **متن کامل و بخش‌بندی‌شده برای ضبط با صدای من** (با مکث‌ها و تأکیدهای پیشنهادی).`,
       `  2. **لینک PR** و نام دقیق فایل صوتی که باید در \`workspace/${opts.bookSlug}/content/media/<file>.mp3\` بگذارم.`,
-      `  3. **دو دستور ساده لوکال** (استخراج زیرنویس قابل ویرایش `.srt` + رندر نهایی با بهبود استودیویی کیفیت صدا):`,
+      `  3. **دو دستور ساده لوکال** (استخراج زیرنویس قابل ویرایش \`.srt\` + رندر نهایی با بهبود استودیویی کیفیت صدا):`,
       `     \`git pull\``,
       `     \`cd reels-engine && npm run transcribe -- ../workspace/${opts.bookSlug}/content/<file>.json\``,
       `     \`npm run render -- ../workspace/${opts.bookSlug}/content/<file>.json\``,
