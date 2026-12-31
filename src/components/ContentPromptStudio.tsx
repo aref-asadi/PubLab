@@ -116,7 +116,7 @@ export const ContentPromptStudio: React.FC = () => {
   const [loadingChapters, setLoadingChapters] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
 
-  const [agentMode, setAgentMode] = useState<ContentAgentMode>('gemini-mcp');
+  const [agentMode, setAgentMode] = useState<ContentAgentMode>('local-json');
   const [visualMode, setVisualMode] = useState<ContentVisualMode>('motion-graphics');
   const [tone, setTone] = useState<ContentTone>('contrarian');
   const [batchMode, setBatchMode] = useState<ContentBatchMode>('per-chapter');
@@ -324,10 +324,10 @@ export const ContentPromptStudio: React.FC = () => {
               <div className="cps-header-title">
                 <Sparkles size={20} color="#6d28d9" />
                 <div>
-                  <h2>استودیوی پرامپت تولید محتوا (موشن‌گرافیک PubLab)</h2>
+                  <h2>استودیوی پرامپت تولید محتوا (PubLab)</h2>
                   <p>
-                    کتاب و فصل‌های دلخواه را انتخاب کنید تا پرامپت دقیق موشن‌گرافیک برای Gemini MCP،
-                    Gemini Task یا Codex تولید شود (فقط یک فایل JSON، بدون عکس AI).
+                    کتاب و فصل‌های دلخواه را انتخاب کنید: حالت چت جمینای (رندر لوکال) یا حالت کلاد
+                    Gemini Task / GPT (تولید و تحویل مستقیم MP4).
                   </p>
                 </div>
               </div>
@@ -520,18 +520,21 @@ export const ContentPromptStudio: React.FC = () => {
 
                 <div className="cps-section">
                   <div className="cps-section-head">
-                    <span>۳. تنظیمات ایجنت و سبک موشن‌گرافیک</span>
+                    <span>۳. مدل پرامپت و سبک ریلز</span>
                   </div>
                   <div className="cps-grid-2">
                     <div className="cps-field">
-                      <label>محیط ایجنت مقصد</label>
+                      <label>حالت اجرا (۲ مدل)</label>
                       <select
                         value={agentMode}
                         onChange={(e) => setAgentMode(e.target.value as ContentAgentMode)}
                       >
-                        <option value="gemini-mcp">Gemini Chat + GitHub MCP (رندر لوکال)</option>
-                        <option value="gemini-task">Gemini Task (کنترل سهمیه ماهانه)</option>
-                        <option value="codex">ChatGPT Codex + GitHub</option>
+                        <option value="local-json">
+                          چت جمینای + MCP (تولید JSON ← رندر لوکال)
+                        </option>
+                        <option value="cloud-autonomous">
+                          Gemini Task / GPT & Codex (رندر کلاد ← دانلود MP4)
+                        </option>
                       </select>
                     </div>
                     <div className="cps-field">
@@ -541,9 +544,9 @@ export const ContentPromptStudio: React.FC = () => {
                         onChange={(e) => setVisualMode(e.target.value as ContentVisualMode)}
                       >
                         <option value="motion-graphics">
-                          موشن‌گرافیک تمام‌کد Remotion (پیشنهادی — بدون عکس AI)
+                          موشن‌گرافیک ادیتوریال (پیشنهادی — بدون AI Slop)
                         </option>
-                        <option value="native-video">موشن‌گرافیک + کلیپ ویدیویی (Veo / Sora)</option>
+                        <option value="native-video">موشن‌گرافیک + کلیپ ویدیویی کوتاه</option>
                         <option value="editorial-svg">موشن‌گرافیک + تصویرسازی برداری SVG</option>
                       </select>
                     </div>
@@ -646,13 +649,19 @@ export const ContentPromptStudio: React.FC = () => {
                   }
                 />
 
-                <div className="cps-muted">
-                  پس از مرج PR ایجنت، بدون نیاز به دانلود هیچ تصویری، داخل پوشه{' '}
-                  <code>reels-engine/</code> فقط بزنید:{' '}
-                  <code dir="ltr">
-                    npm run render -- ../workspace/{selectedBook || '<book>'}/content/&lt;reel&gt;.json
-                  </code>
-                </div>
+                {agentMode === 'local-json' ? (
+                  <div className="cps-muted">
+                    پس از مرج PR ایجنت، داخل پوشه <code>reels-engine/</code> فقط بزنید:{' '}
+                    <code dir="ltr">
+                      npm run render -- ../workspace/{selectedBook || '<book>'}/content/&lt;reel&gt;.json
+                    </code>
+                  </div>
+                ) : (
+                  <div className="cps-muted">
+                    در این حالت هیچ کار لوکالی ندارید؛ ایجنت در فضای ابری با موتورهای داخلی خودش
+                    ویدیو را می‌سازد و فایل <code>.mp4</code> نهایی را مستقیم برای دانلود تحویل می‌دهد.
+                  </div>
+                )}
               </div>
             </div>
           </div>
