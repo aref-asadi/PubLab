@@ -17,8 +17,13 @@ import '@fontsource/vazirmatn/400.css';
 import '@fontsource/vazirmatn/600.css';
 import '@fontsource/vazirmatn/700.css';
 import '@fontsource/vazirmatn/800.css';
+import {
+  KineticBackdrop,
+  KineticEqualizer,
+  MotionGraphicStage,
+} from '../components/MotionVisuals';
 import { ViralCaptions } from '../components/ViralCaptions';
-import { CaptionStyle, ContentScene, ReelData } from '../types';
+import { CaptionStyle, ContentScene, ReelData, SlideVisual } from '../types';
 
 const FONT_FAMILY = "'Vazirmatn', Tahoma, sans-serif";
 
@@ -28,226 +33,241 @@ function inferIsVideo(src?: string, explicitType?: 'image' | 'video'): boolean {
   return /\.(mp4|webm|mov|m4v)$/i.test(src);
 }
 
-const MediaBackdrop: React.FC<{
+/**
+ * Optional local media layer (used only if the user explicitly places a Veo/Sora .mp4 or custom .svg/.png).
+ * When absent, KineticBackdrop + MotionGraphicStage deliver 100% programmatic motion graphics.
+ */
+const OptionalMediaLayer: React.FC<{
   mediaSrc?: string;
   mediaType?: 'image' | 'video';
-  theme: ReelData['theme'];
   durationInFrames: number;
   variant: number;
-}> = ({ mediaSrc, mediaType, theme, durationInFrames, variant }) => {
+}> = ({ mediaSrc, mediaType, durationInFrames, variant }) => {
   const frame = useCurrentFrame();
-  const safeDuration = Math.max(1, durationInFrames);
-  const isVideo = inferIsVideo(mediaSrc, mediaType);
+  if (!mediaSrc) return null;
 
+  const isVideo = inferIsVideo(mediaSrc, mediaType);
+  const safeDuration = Math.max(1, durationInFrames);
   const zoomIn = variant % 2 === 0;
   const scale = interpolate(
     frame,
     [0, safeDuration],
-    zoomIn ? [1.02, 1.14] : [1.14, 1.02],
-    { extrapolateRight: 'clamp' }
-  );
-  const translateX = interpolate(
-    frame,
-    [0, safeDuration],
-    zoomIn ? [-14, 14] : [14, -14],
+    zoomIn ? [1.02, 1.12] : [1.12, 1.02],
     { extrapolateRight: 'clamp' }
   );
 
   return (
-    <AbsoluteFill style={{ backgroundColor: theme.background, overflow: 'hidden' }}>
-      {mediaSrc && isVideo ? (
+    <AbsoluteFill style={{ overflow: 'hidden' }}>
+      {isVideo ? (
         <OffthreadVideo
           src={staticFile(mediaSrc)}
           muted
-          style={{
-            width: '100%',
-            height: '100%',
-            objectFit: 'cover',
-          }}
+          style={{ width: '100%', height: '100%', objectFit: 'cover' }}
         />
-      ) : mediaSrc ? (
+      ) : (
         <Img
           src={staticFile(mediaSrc)}
           style={{
             width: '100%',
             height: '100%',
             objectFit: 'cover',
-            transform: `scale(${scale}) translateX(${translateX}px)`,
-          }}
-        />
-      ) : (
-        <div
-          style={{
-            width: '100%',
-            height: '100%',
-            background: `radial-gradient(circle at 30% 25%, ${theme.accent}33 0%, ${theme.surface} 48%, ${theme.background} 100%)`,
             transform: `scale(${scale})`,
           }}
         />
       )}
-
       <AbsoluteFill
         style={{
-          background: `linear-gradient(
-            180deg,
-            rgba(7, 11, 20, 0.72) 0%,
-            rgba(7, 11, 20, 0.16) 30%,
-            rgba(7, 11, 20, 0.52) 60%,
-            rgba(7, 11, 20, 0.94) 100%
-          )`,
+          background:
+            'linear-gradient(180deg, rgba(7,11,20,0.72) 0%, rgba(7,11,20,0.22) 35%, rgba(7,11,20,0.68) 65%, rgba(7,11,20,0.95) 100%)',
         }}
       />
     </AbsoluteFill>
   );
 };
 
-const SlideContent: React.FC<{
+const SceneTransitionShell: React.FC<{
+  durationInFrames: number;
   children: React.ReactNode;
-  theme: ReelData['theme'];
-  align?: 'bottom' | 'center';
-  hasCaptions?: boolean;
-}> = ({ children, theme, align = 'bottom', hasCaptions = true }) => {
+}> = ({ durationInFrames, children }) => {
   const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
-  const entrance = spring({
+  const fadeOut = interpolate(
     frame,
-    fps,
-    config: { damping: 18, stiffness: 120 },
-  });
-  const translateY = interpolate(entrance, [0, 1], [32, 0]);
-  const opacity = interpolate(entrance, [0, 1], [0, 1]);
-
-  return (
-    <AbsoluteFill
-      style={{
-        color: theme.text,
-        fontFamily: FONT_FAMILY,
-        direction: 'rtl',
-        paddingTop: 220,
-        paddingBottom: hasCaptions ? 520 : 350,
-        paddingRight: 96,
-        paddingLeft: 136,
-        justifyContent: align === 'bottom' ? 'flex-end' : 'center',
-      }}
-    >
-      <div
-        style={{
-          transform: `translateY(${translateY}px)`,
-          opacity,
-          display: 'flex',
-          flexDirection: 'column',
-          gap: 20,
-        }}
-      >
-        {children}
-      </div>
-    </AbsoluteFill>
+    [Math.max(0, durationInFrames - 7), durationInFrames],
+    [1, 0],
+    { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' }
   );
+
+  return <AbsoluteFill style={{ opacity: fadeOut }}>{children}</AbsoluteFill>;
 };
 
 const SceneSlide: React.FC<{
   scene: ContentScene;
+  bookAuthor: string;
   theme: ReelData['theme'];
   captionStyle?: CaptionStyle;
   index: number;
   total: number;
   durationInFrames: number;
-}> = ({ scene, theme, captionStyle, index, total, durationInFrames }) => {
+}> = ({ scene, bookAuthor, theme, captionStyle, index, total, durationInFrames }) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
   const isQuote = scene.type === 'quote';
   const hasCaptions = Boolean(scene.captions?.length || scene.narration);
 
+  const cardSpring = spring({
+    frame: Math.max(0, frame - 3),
+    fps,
+    config: { damping: 18, stiffness: 130 },
+  });
+  const cardY = interpolate(cardSpring, [0, 1], [34, 0]);
+
+  const effectiveVisual: SlideVisual | undefined =
+    scene.visual ||
+    (!scene.resolvedMedia
+      ? isQuote
+        ? { type: 'quote-spotlight', attribution: bookAuthor }
+        : {
+            type: 'kinetic-headline',
+            metric: String(index + 1).padStart(2, '0'),
+            label: scene.tag || 'نکته کلیدی',
+          }
+      : undefined);
+
   return (
-    <AbsoluteFill>
+    <SceneTransitionShell durationInFrames={durationInFrames}>
       {scene.resolvedAudio ? <Audio src={staticFile(scene.resolvedAudio)} /> : null}
-      <MediaBackdrop
+      <KineticBackdrop theme={theme} durationInFrames={durationInFrames} variant={index + 1} />
+      <OptionalMediaLayer
         mediaSrc={scene.resolvedMedia}
         mediaType={scene.mediaType}
-        theme={theme}
         durationInFrames={durationInFrames}
         variant={index + 1}
       />
 
-      <SlideContent theme={theme} align="bottom" hasCaptions={hasCaptions}>
+      <AbsoluteFill
+        style={{
+          color: theme.text,
+          fontFamily: FONT_FAMILY,
+          direction: 'rtl',
+          paddingTop: 220,
+          paddingBottom: hasCaptions ? 520 : 340,
+          paddingRight: 88,
+          paddingLeft: 132,
+          display: 'flex',
+          flexDirection: 'column',
+          justifyContent: 'space-between',
+          gap: 24,
+        }}
+      >
+        {/* Top Motion Graphic Focal Area */}
         <div
           style={{
+            flex: 1,
             display: 'flex',
             alignItems: 'center',
-            justifyContent: 'space-between',
-            fontSize: 26,
-            fontWeight: 700,
+            justifyContent: 'center',
           }}
         >
-          <span
-            style={{
-              backgroundColor: `${theme.accent}26`,
-              border: `1.5px solid ${theme.accent}`,
-              color: theme.accent,
-              padding: '7px 18px',
-              borderRadius: 999,
-            }}
-          >
-            {scene.tag || (isQuote ? 'نقل‌قول کلیدی' : 'نکته کلیدی')}
-          </span>
-          <span style={{ color: theme.muted }}>
-            {index + 1} / {total}
-          </span>
+          {effectiveVisual ? (
+            <MotionGraphicStage
+              visual={effectiveVisual}
+              theme={theme}
+              durationInFrames={durationInFrames}
+            />
+          ) : null}
         </div>
 
+        {/* Lower Editorial Title Card */}
         <div
           style={{
-            backgroundColor: 'rgba(15, 23, 42, 0.72)',
-            borderRight: `8px solid ${theme.accent}`,
-            borderRadius: 24,
-            padding: '28px 32px',
-            backdropFilter: 'blur(8px)',
+            transform: `translateY(${cardY}px)`,
+            opacity: cardSpring,
             display: 'flex',
             flexDirection: 'column',
             gap: 16,
           }}
         >
-          <h2
+          <div
             style={{
-              margin: 0,
-              fontSize: isQuote ? 38 : 44,
-              lineHeight: 1.45,
-              fontWeight: 800,
-              color: theme.text,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              fontSize: 25,
+              fontWeight: 700,
             }}
           >
-            {isQuote ? `«${scene.title}»` : scene.title}
-          </h2>
+            <span
+              style={{
+                backgroundColor: `${theme.accent}24`,
+                border: `1.5px solid ${theme.accent}`,
+                color: theme.accent,
+                padding: '6px 18px',
+                borderRadius: 999,
+              }}
+            >
+              {scene.tag || (isQuote ? 'نقل‌قول کلیدی' : 'نکته کلیدی')}
+            </span>
+            <span style={{ color: theme.muted }}>
+              {index + 1} / {total}
+            </span>
+          </div>
 
-          {!hasCaptions ? (
-            <p
+          <div
+            style={{
+              backgroundColor: 'rgba(15, 23, 42, 0.78)',
+              borderRight: `8px solid ${theme.accent}`,
+              borderRadius: 24,
+              padding: '26px 30px',
+              backdropFilter: 'blur(10px)',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 14,
+              boxShadow: '0 16px 40px rgba(0, 0, 0, 0.4)',
+            }}
+          >
+            <h2
               style={{
                 margin: 0,
-                fontSize: 32,
-                lineHeight: 1.65,
-                fontWeight: 400,
-                color: theme.muted,
+                fontSize: isQuote ? 36 : 42,
+                lineHeight: 1.45,
+                fontWeight: 800,
+                color: theme.text,
               }}
             >
-              {scene.body}
-            </p>
-          ) : null}
+              {isQuote ? `«${scene.title}»` : scene.title}
+            </h2>
 
-          {scene.highlight ? (
-            <div
-              style={{
-                padding: '12px 18px',
-                borderRadius: 14,
-                backgroundColor: `${theme.accent}26`,
-                color: theme.accent,
-                fontSize: 28,
-                fontWeight: 700,
-                lineHeight: 1.5,
-              }}
-            >
-              {scene.highlight}
-            </div>
-          ) : null}
+            {!hasCaptions ? (
+              <p
+                style={{
+                  margin: 0,
+                  fontSize: 31,
+                  lineHeight: 1.65,
+                  color: theme.muted,
+                }}
+              >
+                {scene.body}
+              </p>
+            ) : null}
+
+            {scene.highlight ? (
+              <div
+                style={{
+                  padding: '11px 18px',
+                  borderRadius: 14,
+                  backgroundColor: `${theme.accent}24`,
+                  color: theme.accent,
+                  fontSize: 27,
+                  fontWeight: 700,
+                  lineHeight: 1.5,
+                }}
+              >
+                {scene.highlight}
+              </div>
+            ) : null}
+          </div>
         </div>
-      </SlideContent>
+      </AbsoluteFill>
 
       {hasCaptions ? (
         <ViralCaptions
@@ -258,7 +278,7 @@ const SceneSlide: React.FC<{
           captionStyle={captionStyle}
         />
       ) : null}
-    </AbsoluteFill>
+    </SceneTransitionShell>
   );
 };
 
@@ -299,6 +319,26 @@ export const BookReel: React.FC<ReelData> = (data) => {
   const hookHasCaptions = Boolean(data.hook.captions?.length || data.hook.narration);
   const outroHasCaptions = Boolean(data.outro.captions?.length || data.outro.narration);
 
+  const hookVisual: SlideVisual | undefined =
+    data.hook.visual ||
+    (!data.hook.resolvedMedia
+      ? {
+          type: 'kinetic-headline',
+          metric: '✦',
+          label: `${data.book.title} — ${data.book.author}`,
+        }
+      : undefined);
+
+  const outroVisual: SlideVisual | undefined =
+    data.outro.visual ||
+    (!data.outro.resolvedMedia
+      ? {
+          type: 'kinetic-headline',
+          metric: 'PubLab',
+          label: data.book.title,
+        }
+      : undefined);
+
   return (
     <AbsoluteFill style={{ backgroundColor: data.theme.background, fontFamily: FONT_FAMILY }}>
       {!hasPerSlideAudio && data.resolvedAudio ? (
@@ -308,17 +348,18 @@ export const BookReel: React.FC<ReelData> = (data) => {
       {data.resolvedMusic ? (
         <Audio
           src={staticFile(data.resolvedMusic)}
-          volume={typeof data.musicVolume === 'number' ? data.musicVolume : 0.12}
+          volume={typeof data.musicVolume === 'number' ? data.musicVolume : 0.14}
         />
       ) : null}
 
+      {/* Top Progress Bar, Book Header & Kinetic Equalizer */}
       <div
         style={{
           position: 'absolute',
-          top: 96,
+          top: 92,
           right: 80,
           left: 80,
-          zIndex: 20,
+          zIndex: 25,
           direction: 'rtl',
           display: 'flex',
           flexDirection: 'column',
@@ -329,7 +370,7 @@ export const BookReel: React.FC<ReelData> = (data) => {
           style={{
             height: 6,
             width: '100%',
-            backgroundColor: 'rgba(255, 255, 255, 0.22)',
+            backgroundColor: 'rgba(255, 255, 255, 0.2)',
             borderRadius: 999,
             overflow: 'hidden',
           }}
@@ -339,74 +380,105 @@ export const BookReel: React.FC<ReelData> = (data) => {
               height: '100%',
               width: `${progressPct}%`,
               backgroundColor: data.theme.accent,
+              boxShadow: `0 0 12px ${data.theme.accent}`,
             }}
           />
         </div>
         <div
           style={{
             display: 'flex',
+            alignItems: 'center',
             justifyContent: 'space-between',
-            fontSize: 26,
+            fontSize: 25,
             color: data.theme.text,
             fontWeight: 600,
             textShadow: '0 2px 10px rgba(0,0,0,0.65)',
           }}
         >
-          <span>
-            {data.book.title} — {data.book.author}
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+            <KineticEqualizer color={data.theme.accent} />
+            <span>
+              {data.book.title} — {data.book.author}
+            </span>
+          </div>
+          <span style={{ color: data.theme.accent, fontWeight: 700 }}>
+            {data.book.chapterLabel}
           </span>
-          <span style={{ color: data.theme.accent }}>{data.book.chapterLabel}</span>
         </div>
       </div>
 
-      {/* Hook */}
+      {/* Hook Sequence */}
       <Sequence from={0} durationInFrames={hookFrames}>
-        <AbsoluteFill>
+        <SceneTransitionShell durationInFrames={hookFrames}>
           {data.hook.resolvedAudio ? <Audio src={staticFile(data.hook.resolvedAudio)} /> : null}
-          <MediaBackdrop
+          <KineticBackdrop theme={data.theme} durationInFrames={hookFrames} variant={0} />
+          <OptionalMediaLayer
             mediaSrc={data.hook.resolvedMedia}
             mediaType={data.hook.mediaType}
-            theme={data.theme}
             durationInFrames={hookFrames}
             variant={0}
           />
-          <SlideContent theme={data.theme} align="bottom" hasCaptions={hookHasCaptions}>
-            <div
-              style={{
-                color: data.theme.accent,
-                fontSize: 28,
-                fontWeight: 700,
-                textShadow: '0 2px 12px rgba(0,0,0,0.75)',
-              }}
-            >
-              {data.book.chapterLabel} • {data.book.chapterTitle}
+          <AbsoluteFill
+            style={{
+              color: data.theme.text,
+              fontFamily: FONT_FAMILY,
+              direction: 'rtl',
+              paddingTop: 220,
+              paddingBottom: hookHasCaptions ? 520 : 340,
+              paddingRight: 88,
+              paddingLeft: 132,
+              display: 'flex',
+              flexDirection: 'column',
+              justifyContent: 'space-between',
+              gap: 20,
+            }}
+          >
+            <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              {hookVisual ? (
+                <MotionGraphicStage
+                  visual={hookVisual}
+                  theme={data.theme}
+                  durationInFrames={hookFrames}
+                />
+              ) : null}
             </div>
-            <h1
-              style={{
-                margin: 0,
-                fontSize: 58,
-                lineHeight: 1.38,
-                fontWeight: 800,
-                color: data.theme.text,
-                textShadow: '0 6px 24px rgba(0,0,0,0.75)',
-              }}
-            >
-              {data.hook.headline}
-            </h1>
-            {data.hook.subheadline && !hookHasCaptions ? (
-              <p
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+              <div
                 style={{
-                  margin: 0,
-                  fontSize: 34,
-                  lineHeight: 1.6,
-                  color: data.theme.muted,
-                  textShadow: '0 2px 14px rgba(0,0,0,0.8)',
+                  color: data.theme.accent,
+                  fontSize: 28,
+                  fontWeight: 700,
                 }}
               >
-                {data.hook.subheadline}
-              </p>
-            ) : null}
-          </SlideContent>
+                {data.book.chapterLabel} • {data.book.chapterTitle}
+              </div>
+              <h1
+                style={{
+                  margin: 0,
+                  fontSize: 56,
+                  lineHeight: 1.38,
+                  fontWeight: 800,
+                  color: data.theme.text,
+                  textShadow: '0 6px 24px rgba(0,0,0,0.75)',
+                }}
+              >
+                {data.hook.headline}
+              </h1>
+              {data.hook.subheadline && !hookHasCaptions ? (
+                <p
+                  style={{
+                    margin: 0,
+                    fontSize: 32,
+                    lineHeight: 1.6,
+                    color: data.theme.muted,
+                  }}
+                >
+                  {data.hook.subheadline}
+                </p>
+              ) : null}
+            </div>
+          </AbsoluteFill>
           {hookHasCaptions ? (
             <ViralCaptions
               captions={data.hook.captions}
@@ -416,14 +488,15 @@ export const BookReel: React.FC<ReelData> = (data) => {
               captionStyle={data.captionStyle}
             />
           ) : null}
-        </AbsoluteFill>
+        </SceneTransitionShell>
       </Sequence>
 
-      {/* Scenes */}
+      {/* Content Scenes */}
       {sceneRanges.map(({ scene, from, duration }, idx) => (
         <Sequence key={idx} from={from} durationInFrames={duration}>
           <SceneSlide
             scene={scene}
+            bookAuthor={data.book.author}
             theme={data.theme}
             captionStyle={data.captionStyle}
             index={idx}
@@ -433,34 +506,62 @@ export const BookReel: React.FC<ReelData> = (data) => {
         </Sequence>
       ))}
 
-      {/* Outro */}
+      {/* Outro Sequence */}
       <Sequence from={cursor} durationInFrames={outroFrames}>
-        <AbsoluteFill>
+        <SceneTransitionShell durationInFrames={outroFrames}>
           {data.outro.resolvedAudio ? <Audio src={staticFile(data.outro.resolvedAudio)} /> : null}
-          <MediaBackdrop
-            mediaSrc={data.outro.resolvedMedia}
-            mediaType={data.outro.mediaType}
+          <KineticBackdrop
             theme={data.theme}
             durationInFrames={outroFrames}
             variant={sceneRanges.length + 1}
           />
-          <SlideContent theme={data.theme} align="center" hasCaptions={outroHasCaptions}>
+          <OptionalMediaLayer
+            mediaSrc={data.outro.resolvedMedia}
+            mediaType={data.outro.mediaType}
+            durationInFrames={outroFrames}
+            variant={sceneRanges.length + 1}
+          />
+          <AbsoluteFill
+            style={{
+              color: data.theme.text,
+              fontFamily: FONT_FAMILY,
+              direction: 'rtl',
+              paddingTop: 220,
+              paddingBottom: outroHasCaptions ? 520 : 340,
+              paddingRight: 88,
+              paddingLeft: 132,
+              display: 'flex',
+              flexDirection: 'column',
+              justifyContent: 'space-between',
+              gap: 20,
+            }}
+          >
+            <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              {outroVisual ? (
+                <MotionGraphicStage
+                  visual={outroVisual}
+                  theme={data.theme}
+                  durationInFrames={outroFrames}
+                />
+              ) : null}
+            </div>
+
             <div
               style={{
                 backgroundColor: 'rgba(15, 23, 42, 0.82)',
-                borderRadius: 32,
-                padding: '44px 38px',
+                borderRadius: 30,
+                padding: '40px 34px',
                 textAlign: 'center',
                 display: 'flex',
                 flexDirection: 'column',
-                gap: 24,
-                border: `1.5px solid ${data.theme.accent}55`,
+                gap: 22,
+                border: `1.5px solid ${data.theme.accent}66`,
               }}
             >
               <h2
                 style={{
                   margin: 0,
-                  fontSize: 46,
+                  fontSize: 44,
                   lineHeight: 1.45,
                   fontWeight: 800,
                   color: data.theme.text,
@@ -470,18 +571,18 @@ export const BookReel: React.FC<ReelData> = (data) => {
               </h2>
               <div
                 style={{
-                  padding: '20px 28px',
-                  borderRadius: 20,
+                  padding: '18px 28px',
+                  borderRadius: 18,
                   backgroundColor: data.theme.accent,
                   color: data.theme.background,
-                  fontSize: 32,
+                  fontSize: 30,
                   fontWeight: 800,
                 }}
               >
                 {data.outro.cta}
               </div>
             </div>
-          </SlideContent>
+          </AbsoluteFill>
           {outroHasCaptions ? (
             <ViralCaptions
               captions={data.outro.captions}
@@ -491,7 +592,7 @@ export const BookReel: React.FC<ReelData> = (data) => {
               captionStyle={data.captionStyle}
             />
           ) : null}
-        </AbsoluteFill>
+        </SceneTransitionShell>
       </Sequence>
     </AbsoluteFill>
   );
