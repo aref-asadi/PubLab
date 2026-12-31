@@ -1,13 +1,18 @@
 #!/usr/bin/env node
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 
-const inputArg = process.argv.slice(2).find((a) => !a.startsWith('--'));
+const args = process.argv.slice(2);
+const noTts = args.includes('--no-tts');
+const forceTts = args.includes('--force-tts');
+const inputArg = args.find((a) => !a.startsWith('--'));
 
 if (!inputArg) {
-  console.error('Usage: npm run render -- ../workspace/<book-slug>/content/<reel>.json');
+  console.error(
+    'Usage: npm run render -- ../workspace/<book-slug>/content/<reel>.json [--no-tts] [--force-tts]'
+  );
   process.exit(1);
 }
 
@@ -36,9 +41,19 @@ for (const key of required) {
 
 const contentDir = path.dirname(jsonPath);
 const mediaSourceDir = path.join(contentDir, 'media');
+const bookSlug = path.basename(path.dirname(contentDir));
+const reelSlug = path.basename(jsonPath, '.json');
+
 const activePublicDir = path.join(engineDir, 'public', '_active');
 fs.rmSync(activePublicDir, { recursive: true, force: true });
 fs.mkdirSync(activePublicDir, { recursive: true });
+
+function stageAbsoluteFile(absPath, targetName) {
+  if (!absPath || !fs.existsSync(absPath)) return undefined;
+  const destName = targetName || path.basename(absPath);
+  fs.copyFileSync(absPath, path.join(activePublicDir, destName));
+  return `_active/${destName}`;
+}
 
 function stageMediaFile(relFile) {
   if (!relFile) return undefined;
@@ -49,9 +64,21 @@ function stageMediaFile(relFile) {
     console.warn(`[Media] File not found: ${relFile} (expected inside ${mediaSourceDir})`);
     return undefined;
   }
-  const destName = path.basename(candidate);
-  fs.copyFileSync(candidate, path.join(activePublicDir, destName));
-  return `_active/${destName}`;
+  return stageAbsoluteFile(candidate);
+}
+
+function detectEdgeTts() {
+  const candidates = [
+    { cmd: 'edge-tts', prefix: [] },
+    { cmd: 'python', prefix: ['-m', 'edge_tts'] },
+    { cmd: 'py', prefix: ['-m', 'edge_tts'] },
+    { cmd: 'python3', prefix: ['-m', 'edge_tts'] },
+  ];
+  for (const c of candidates) {
+    const res = spawnSync(c.cmd, [...c.prefix, '--version'], { stdio: 'ignore' });
+    if (res.status === 0) return c;
+  }
+  return null;
 }
 
 function timestampToSec(h, m, s, ms) {
@@ -83,18 +110,26 @@ function parseSubtitlesToWords(subPath) {
     if (!text) continue;
 
     const tokens = text.split(' ').filter(Boolean);
-    const span = Math.max(0.15, endSec - startSec);
-    const weights = tokens.map((t) => Math.max(2, t.length));
-    const totalWeight = weights.reduce((a, b) => a + b, 0);
-    let cursor = startSec;
-    for (let i = 0; i < tokens.length; i++) {
-      const wSpan = (weights[i] / totalWeight) * span;
+    if (tokens.length === 1) {
       words.push({
-        text: tokens[i],
-        startSec: Number(cursor.toFixed(3)),
-        endSec: Number((cursor + wSpan).toFixed(3)),
+        text: tokens[0],
+        startSec: Number(startSec.toFixed(3)),
+        endSec: Number(Math.max(startSec + 0.08, endSec).toFixed(3)),
       });
-      cursor += wSpan;
+    } else {
+      const span = Math.max(0.15, endSec - startSec);
+      const weights = tokens.map((t) => Math.max(2, t.length));
+      const totalWeight = weights.reduce((a, b) => a + b, 0);
+      let cursor = startSec;
+      for (let i = 0; i < tokens.length; i++) {
+        const wSpan = (weights[i] / totalWeight) * span;
+        words.push({
+          text: tokens[i],
+          startSec: Number(cursor.toFixed(3)),
+          endSec: Number((cursor + wSpan).toFixed(3)),
+        });
+        cursor += wSpan;
+      }
     }
   }
   return words;
@@ -104,29 +139,102 @@ const resolvedData = JSON.parse(JSON.stringify(data));
 resolvedData.resolvedAudio = stageMediaFile(resolvedData.audio);
 resolvedData.resolvedMusic = stageMediaFile(resolvedData.music);
 
-const slides = [resolvedData.hook, ...resolvedData.scenes, resolvedData.outro];
-for (const slide of slides) {
-  slide.resolvedMedia = stageMediaFile(slide.media);
-  slide.resolvedAudio = stageMediaFile(slide.audio);
+const slides = [
+  { key: 'hook', obj: resolvedData.hook },
+  ...resolvedData.scenes.map((scene, idx) => ({
+    key: `scene-${String(idx + 1).padStart(2, '0')}`,
+    obj: scene,
+  })),
+  { key: 'outro', obj: resolvedData.outro },
+];
 
-  // If a matching .vtt or .srt subtitle file exists next to slide.audio, parse exact word timings
-  if (slide.audio && (!slide.captions || slide.captions.length === 0)) {
-    const baseName = slide.audio.replace(/\.[^.]+$/, '');
+// 1. Stage explicit local media & pre-made audio files (if present in workspace/<book>/content/media/)
+for (const { obj } of slides) {
+  obj.resolvedMedia = stageMediaFile(obj.media);
+  obj.resolvedAudio = stageMediaFile(obj.audio);
+
+  if (obj.audio && (!obj.captions || obj.captions.length === 0)) {
+    const baseName = obj.audio.replace(/\.[^.]+$/, '');
     const vttPath = path.resolve(mediaSourceDir, `${baseName}.vtt`);
     const srtPath = path.resolve(mediaSourceDir, `${baseName}.srt`);
     const subFile = fs.existsSync(vttPath) ? vttPath : fs.existsSync(srtPath) ? srtPath : null;
     if (subFile) {
       const parsed = parseSubtitlesToWords(subFile);
       if (parsed.length > 0) {
-        slide.captions = parsed;
-        slide.durationSec = Number(Math.max(2.5, parsed[parsed.length - 1].endSec + 0.6).toFixed(2));
+        obj.captions = parsed;
+        obj.durationSec = Number(Math.max(2.5, parsed[parsed.length - 1].endSec + 0.6).toFixed(2));
       }
     }
   }
 }
 
-const bookSlug = path.basename(path.dirname(contentDir));
-const reelSlug = path.basename(jsonPath, '.json');
+// 2. Automatic zero-API Persian voiceover + exact word-level viral captions (cached in reels-engine/out/.tts-cache/)
+const needsAutoTts =
+  !noTts &&
+  !resolvedData.resolvedAudio &&
+  slides.some((s) => !s.obj.resolvedAudio && s.obj.narration?.trim());
+
+if (needsAutoTts) {
+  const ttsBin = detectEdgeTts();
+  const voice = resolvedData.voice || 'fa-IR-FaridNeural';
+
+  if (!ttsBin) {
+    console.warn(
+      '\n[Voiceover] Free zero-API "edge-tts" is not installed on this machine.\n' +
+        '            Install once with: pip install edge-tts\n' +
+        '            Continuing render with animated viral captions (no voiceover)...\n'
+    );
+  } else {
+    const cacheDir = path.resolve(engineDir, 'out', '.tts-cache', bookSlug, reelSlug);
+    fs.mkdirSync(cacheDir, { recursive: true });
+    console.log(`[Voiceover] Synthesizing Persian voiceover (${voice}) + syncing viral captions...`);
+
+    for (const { key, obj } of slides) {
+      if (obj.resolvedAudio) continue;
+      const text = obj.narration?.trim();
+      if (!text) continue;
+
+      const absMp3 = path.join(cacheDir, `${key}.mp3`);
+      const absSub = path.join(cacheDir, `${key}.vtt`);
+
+      if (forceTts || !fs.existsSync(absMp3) || !fs.existsSync(absSub)) {
+        const res = spawnSync(
+          ttsBin.cmd,
+          [
+            ...ttsBin.prefix,
+            '--voice',
+            voice,
+            '--text',
+            text,
+            '--write-media',
+            absMp3,
+            '--write-subtitles',
+            absSub,
+          ],
+          { stdio: 'pipe', encoding: 'utf8' }
+        );
+
+        if (res.status !== 0) {
+          console.warn(
+            `[Voiceover] Could not synthesize "${key}" (${res.stderr?.trim() || 'network/CLI error'}). Using estimated caption timing.`
+          );
+          continue;
+        }
+      }
+
+      if (fs.existsSync(absMp3)) {
+        obj.resolvedAudio = stageAbsoluteFile(absMp3, `tts-${key}.mp3`);
+        const parsedWords = parseSubtitlesToWords(absSub);
+        if (parsedWords.length > 0) {
+          obj.captions = parsedWords;
+          const endSec = parsedWords[parsedWords.length - 1].endSec;
+          obj.durationSec = Number(Math.max(2.5, endSec + 0.65).toFixed(2));
+        }
+      }
+    }
+  }
+}
+
 const outPath = path.resolve(engineDir, 'out', bookSlug, `${reelSlug}.mp4`);
 fs.mkdirSync(path.dirname(outPath), { recursive: true });
 
@@ -145,7 +253,10 @@ try {
   const binRel = typeof cliPkg.bin === 'string' ? cliPkg.bin : cliPkg.bin?.remotion;
   remotionBin = path.resolve(path.dirname(cliPkgPath), binRel);
 } catch (err) {
-  console.error('Error: Could not resolve @remotion/cli. Run "npm install" inside reels-engine/.', err.message);
+  console.error(
+    'Error: Could not resolve @remotion/cli. Run "npm install" inside reels-engine/.',
+    err.message
+  );
   process.exit(1);
 }
 
