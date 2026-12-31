@@ -1,10 +1,11 @@
 {
   "name": "publab-reels-engine",
-  "version": "1.0.0",
+  "version": "1.2.0",
   "private": true,
-  "description": "Independent Remotion RTL Persian Reels engine for PubLab (supports Veo/Sora clips, Nano Banana/GPT images, native audio, and viral word-by-word captions)",
+  "description": "Independent Remotion RTL Persian editorial motion-graphics Reels engine for PubLab (self-recorded voice mastering, editable SRT subtitles, and colorful kinetic visuals)",
   "scripts": {
     "studio": "remotion studio",
+    "transcribe": "node scripts/transcribe-voice.mjs",
     "render": "node scripts/render-reel.mjs",
     "typecheck": "tsc --noEmit"
   },

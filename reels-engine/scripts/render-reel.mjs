@@ -7,11 +7,12 @@ import path from 'node:path';
 const args = process.argv.slice(2);
 const noTts = args.includes('--no-tts');
 const forceTts = args.includes('--force-tts');
+const noEnhance = args.includes('--no-enhance');
 const inputArg = args.find((a) => !a.startsWith('--'));
 
 if (!inputArg) {
   console.error(
-    'Usage: npm run render -- ../workspace/<book-slug>/content/<reel>.json [--no-tts] [--force-tts]'
+    'Usage: npm run render -- ../workspace/<book-slug>/content/<reel>.json [--no-enhance] [--no-tts] [--force-tts]'
   );
   process.exit(1);
 }
@@ -65,6 +66,84 @@ function stageMediaFile(relFile) {
     return undefined;
   }
   return stageAbsoluteFile(candidate);
+}
+
+function autoDetectSingleVoiceFile() {
+  const candidates = [];
+  if (data.audio) {
+    candidates.push(path.resolve(mediaSourceDir, data.audio), path.resolve(contentDir, data.audio));
+  }
+  for (const ext of ['mp3', 'wav', 'm4a', 'ogg', 'aac']) {
+    candidates.push(path.join(mediaSourceDir, `${reelSlug}.${ext}`));
+    candidates.push(path.join(mediaSourceDir, `voice.${ext}`));
+  }
+  return candidates.find((p) => fs.existsSync(p)) || null;
+}
+
+function autoDetectSubtitleFile(voicePath) {
+  const candidates = [
+    path.join(mediaSourceDir, `${reelSlug}.srt`),
+    path.join(mediaSourceDir, `${reelSlug}.vtt`),
+  ];
+  if (voicePath) {
+    const base = voicePath.replace(/\.[^.]+$/, '');
+    candidates.push(`${base}.srt`, `${base}.vtt`);
+  }
+  return candidates.find((p) => fs.existsSync(p)) || null;
+}
+
+function getAudioDurationSec(audioPath) {
+  const res = spawnSync('ffmpeg', ['-i', audioPath], { encoding: 'utf8', stdio: 'pipe' });
+  const text = `${res.stdout || ''}\n${res.stderr || ''}`;
+  const m = text.match(/Duration:\s*(\d{2}):(\d{2}):(\d{2})\.(\d{2})/);
+  if (!m) return null;
+  return Number(m[1]) * 3600 + Number(m[2]) * 60 + Number(m[3]) + Number(m[4]) / 100;
+}
+
+/**
+ * Applies studio broadcast mastering to self-recorded voice audio via FFmpeg:
+ * highpass (80Hz) -> gentle denoise -> warmth/clarity EQ -> smooth compressor -> -14 LUFS loudness.
+ */
+function enhanceVoiceAudio(rawVoicePath, outEnhancedPath) {
+  const ffmpegCheck = spawnSync('ffmpeg', ['-version'], { stdio: 'ignore' });
+  if (ffmpegCheck.status !== 0) {
+    console.warn('[Audio] System "ffmpeg" not found in PATH — using raw voice recording without enhancement.');
+    return rawVoicePath;
+  }
+
+  console.log(`[Audio] Applying studio voice enhancement (EQ + denoise + compression + -14 LUFS)...`);
+  const filterChain = [
+    'highpass=f=80',
+    'afftdn=nf=-25',
+    'equalizer=f=180:t=q:w=1:g=2',
+    'equalizer=f=3200:t=q:w=1.2:g=2.5',
+    'acompressor=threshold=-18dB:ratio=3:attack=5:release=60',
+    'loudnorm=I=-14:TP=-1.5:LRA=11',
+  ].join(',');
+
+  const res = spawnSync(
+    'ffmpeg',
+    [
+      '-y',
+      '-i',
+      rawVoicePath,
+      '-af',
+      filterChain,
+      '-c:a',
+      'libmp3lame',
+      '-b:a',
+      '160k',
+      outEnhancedPath,
+    ],
+    { stdio: 'pipe', encoding: 'utf8' }
+  );
+
+  if (res.status !== 0 || !fs.existsSync(outEnhancedPath)) {
+    console.warn('[Audio] Enhancement filter failed — falling back to raw voice recording.');
+    return rawVoicePath;
+  }
+
+  return outEnhancedPath;
 }
 
 function detectEdgeTts() {
@@ -136,7 +215,6 @@ function parseSubtitlesToWords(subPath) {
 }
 
 const resolvedData = JSON.parse(JSON.stringify(data));
-resolvedData.resolvedAudio = stageMediaFile(resolvedData.audio);
 resolvedData.resolvedMusic = stageMediaFile(resolvedData.music);
 
 const slides = [
@@ -148,87 +226,105 @@ const slides = [
   { key: 'outro', obj: resolvedData.outro },
 ];
 
-// 1. Stage explicit local media & pre-made audio files (if present in workspace/<book>/content/media/)
+// Stage any explicit per-slide media/audio
 for (const { obj } of slides) {
   obj.resolvedMedia = stageMediaFile(obj.media);
   obj.resolvedAudio = stageMediaFile(obj.audio);
+}
 
-  if (obj.audio && (!obj.captions || obj.captions.length === 0)) {
-    const baseName = obj.audio.replace(/\.[^.]+$/, '');
-    const vttPath = path.resolve(mediaSourceDir, `${baseName}.vtt`);
-    const srtPath = path.resolve(mediaSourceDir, `${baseName}.srt`);
-    const subFile = fs.existsSync(vttPath) ? vttPath : fs.existsSync(srtPath) ? srtPath : null;
-    if (subFile) {
-      const parsed = parseSubtitlesToWords(subFile);
-      if (parsed.length > 0) {
-        obj.captions = parsed;
-        obj.durationSec = Number(Math.max(2.5, parsed[parsed.length - 1].endSec + 0.6).toFixed(2));
+// Mode 3 (Preferred): Self-Recorded Single Voice File + Studio Enhancement + Editable .srt Sync
+const singleVoicePath = autoDetectSingleVoiceFile();
+if (singleVoicePath) {
+  const enhancedDir = path.resolve(engineDir, 'out', '.audio-cache', bookSlug);
+  fs.mkdirSync(enhancedDir, { recursive: true });
+  const enhancedPath = path.join(enhancedDir, `${reelSlug}.enhanced.mp3`);
+  const finalVoicePath = noEnhance
+    ? singleVoicePath
+    : enhanceVoiceAudio(singleVoicePath, enhancedPath);
+
+  resolvedData.resolvedAudio = stageAbsoluteFile(finalVoicePath, `voice-${reelSlug}.mp3`);
+
+  // Load editable .srt / .vtt subtitles if present
+  const subPath = autoDetectSubtitleFile(singleVoicePath);
+  let targetTotalSec = getAudioDurationSec(finalVoicePath);
+
+  if (subPath) {
+    console.log(`[Subtitles] Loading editable subtitles from ${path.relative(engineDir, subPath)}`);
+    const globalWords = parseSubtitlesToWords(subPath);
+    if (globalWords.length > 0) {
+      resolvedData.globalCaptions = globalWords;
+      const lastWordEnd = globalWords[globalWords.length - 1].endSec + 0.6;
+      if (!targetTotalSec || lastWordEnd > targetTotalSec) {
+        targetTotalSec = lastWordEnd;
+      }
+    }
+  } else {
+    console.log(
+      `[Subtitles] Tip: Run "npm run transcribe -- ${inputArg}" to generate an editable .srt file for your voice.`
+    );
+  }
+
+  // Proportionally scale slide durations to match exact recorded voice duration
+  if (targetTotalSec && targetTotalSec > 2) {
+    const plannedTotal = slides.reduce((acc, s) => acc + (Number(s.obj.durationSec) || 6), 0);
+    if (plannedTotal > 0) {
+      const ratio = targetTotalSec / plannedTotal;
+      for (const { obj } of slides) {
+        obj.durationSec = Number(Math.max(2, (Number(obj.durationSec) || 6) * ratio).toFixed(2));
       }
     }
   }
-}
+} else {
+  // Optional fallback: local edge-tts only when no self-recorded voice exists and --no-tts is not passed
+  const needsAutoTts =
+    !noTts &&
+    !resolvedData.resolvedAudio &&
+    slides.some((s) => !s.obj.resolvedAudio && s.obj.narration?.trim());
 
-// 2. Automatic zero-API Persian voiceover + exact word-level viral captions (cached in reels-engine/out/.tts-cache/)
-const needsAutoTts =
-  !noTts &&
-  !resolvedData.resolvedAudio &&
-  slides.some((s) => !s.obj.resolvedAudio && s.obj.narration?.trim());
+  if (needsAutoTts) {
+    const ttsBin = detectEdgeTts();
+    const voice = resolvedData.voice || 'fa-IR-FaridNeural';
+    if (ttsBin) {
+      const cacheDir = path.resolve(engineDir, 'out', '.tts-cache', bookSlug, reelSlug);
+      fs.mkdirSync(cacheDir, { recursive: true });
+      console.log(`[Voiceover] No recorded voice found; using local fallback TTS (${voice})...`);
 
-if (needsAutoTts) {
-  const ttsBin = detectEdgeTts();
-  const voice = resolvedData.voice || 'fa-IR-FaridNeural';
+      for (const { key, obj } of slides) {
+        if (obj.resolvedAudio) continue;
+        const text = obj.narration?.trim();
+        if (!text) continue;
 
-  if (!ttsBin) {
-    console.warn(
-      '\n[Voiceover] Free zero-API "edge-tts" is not installed on this machine.\n' +
-        '            Install once with: pip install edge-tts\n' +
-        '            Continuing render with animated viral captions (no voiceover)...\n'
-    );
-  } else {
-    const cacheDir = path.resolve(engineDir, 'out', '.tts-cache', bookSlug, reelSlug);
-    fs.mkdirSync(cacheDir, { recursive: true });
-    console.log(`[Voiceover] Synthesizing Persian voiceover (${voice}) + syncing viral captions...`);
+        const absMp3 = path.join(cacheDir, `${key}.mp3`);
+        const absSub = path.join(cacheDir, `${key}.vtt`);
 
-    for (const { key, obj } of slides) {
-      if (obj.resolvedAudio) continue;
-      const text = obj.narration?.trim();
-      if (!text) continue;
-
-      const absMp3 = path.join(cacheDir, `${key}.mp3`);
-      const absSub = path.join(cacheDir, `${key}.vtt`);
-
-      if (forceTts || !fs.existsSync(absMp3) || !fs.existsSync(absSub)) {
-        const res = spawnSync(
-          ttsBin.cmd,
-          [
-            ...ttsBin.prefix,
-            '--voice',
-            voice,
-            '--text',
-            text,
-            '--write-media',
-            absMp3,
-            '--write-subtitles',
-            absSub,
-          ],
-          { stdio: 'pipe', encoding: 'utf8' }
-        );
-
-        if (res.status !== 0) {
-          console.warn(
-            `[Voiceover] Could not synthesize "${key}" (${res.stderr?.trim() || 'network/CLI error'}). Using estimated caption timing.`
+        if (forceTts || !fs.existsSync(absMp3) || !fs.existsSync(absSub)) {
+          const res = spawnSync(
+            ttsBin.cmd,
+            [
+              ...ttsBin.prefix,
+              '--voice',
+              voice,
+              '--text',
+              text,
+              '--write-media',
+              absMp3,
+              '--write-subtitles',
+              absSub,
+            ],
+            { stdio: 'pipe', encoding: 'utf8' }
           );
-          continue;
+          if (res.status !== 0) continue;
         }
-      }
 
-      if (fs.existsSync(absMp3)) {
-        obj.resolvedAudio = stageAbsoluteFile(absMp3, `tts-${key}.mp3`);
-        const parsedWords = parseSubtitlesToWords(absSub);
-        if (parsedWords.length > 0) {
-          obj.captions = parsedWords;
-          const endSec = parsedWords[parsedWords.length - 1].endSec;
-          obj.durationSec = Number(Math.max(2.5, endSec + 0.65).toFixed(2));
+        if (fs.existsSync(absMp3)) {
+          obj.resolvedAudio = stageAbsoluteFile(absMp3, `tts-${key}.mp3`);
+          const parsedWords = parseSubtitlesToWords(absSub);
+          if (parsedWords.length > 0) {
+            obj.captions = parsedWords;
+            obj.durationSec = Number(
+              Math.max(2.5, parsedWords[parsedWords.length - 1].endSec + 0.65).toFixed(2)
+            );
+          }
         }
       }
     }

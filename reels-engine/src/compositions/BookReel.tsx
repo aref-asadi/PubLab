@@ -17,11 +17,7 @@ import '@fontsource/vazirmatn/400.css';
 import '@fontsource/vazirmatn/600.css';
 import '@fontsource/vazirmatn/700.css';
 import '@fontsource/vazirmatn/800.css';
-import {
-  KineticBackdrop,
-  KineticEqualizer,
-  MotionGraphicStage,
-} from '../components/MotionVisuals';
+import { KineticBackdrop, MotionGraphicStage } from '../components/MotionVisuals';
 import { ViralCaptions } from '../components/ViralCaptions';
 import { CaptionStyle, ContentScene, ReelData, SlideVisual } from '../types';
 
@@ -33,10 +29,6 @@ function inferIsVideo(src?: string, explicitType?: 'image' | 'video'): boolean {
   return /\.(mp4|webm|mov|m4v)$/i.test(src);
 }
 
-/**
- * Optional local media layer (used only if the user explicitly places a Veo/Sora .mp4 or custom .svg/.png).
- * When absent, KineticBackdrop + MotionGraphicStage deliver 100% programmatic motion graphics.
- */
 const OptionalMediaLayer: React.FC<{
   mediaSrc?: string;
   mediaType?: 'image' | 'video';
@@ -48,11 +40,10 @@ const OptionalMediaLayer: React.FC<{
 
   const isVideo = inferIsVideo(mediaSrc, mediaType);
   const safeDuration = Math.max(1, durationInFrames);
-  const zoomIn = variant % 2 === 0;
   const scale = interpolate(
     frame,
     [0, safeDuration],
-    zoomIn ? [1.02, 1.12] : [1.12, 1.02],
+    variant % 2 === 0 ? [1.02, 1.1] : [1.1, 1.02],
     { extrapolateRight: 'clamp' }
   );
 
@@ -78,7 +69,7 @@ const OptionalMediaLayer: React.FC<{
       <AbsoluteFill
         style={{
           background:
-            'linear-gradient(180deg, rgba(7,11,20,0.72) 0%, rgba(7,11,20,0.22) 35%, rgba(7,11,20,0.68) 65%, rgba(7,11,20,0.95) 100%)',
+            'linear-gradient(180deg, rgba(7,11,20,0.72) 0%, rgba(7,11,20,0.28) 38%, rgba(7,11,20,0.68) 70%, rgba(7,11,20,0.94) 100%)',
         }}
       />
     </AbsoluteFill>
@@ -90,6 +81,7 @@ const SceneTransitionShell: React.FC<{
   children: React.ReactNode;
 }> = ({ durationInFrames, children }) => {
   const frame = useCurrentFrame();
+  const fadeIn = interpolate(frame, [0, 8], [0, 1], { extrapolateRight: 'clamp' });
   const fadeOut = interpolate(
     frame,
     [Math.max(0, durationInFrames - 7), durationInFrames],
@@ -97,7 +89,7 @@ const SceneTransitionShell: React.FC<{
     { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' }
   );
 
-  return <AbsoluteFill style={{ opacity: fadeOut }}>{children}</AbsoluteFill>;
+  return <AbsoluteFill style={{ opacity: Math.min(fadeIn, fadeOut) }}>{children}</AbsoluteFill>;
 };
 
 const SceneSlide: React.FC<{
@@ -106,20 +98,17 @@ const SceneSlide: React.FC<{
   theme: ReelData['theme'];
   captionStyle?: CaptionStyle;
   index: number;
-  total: number;
   durationInFrames: number;
-}> = ({ scene, bookAuthor, theme, captionStyle, index, total, durationInFrames }) => {
+  useGlobalCaptions: boolean;
+}> = ({ scene, bookAuthor, theme, captionStyle, index, durationInFrames, useGlobalCaptions }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const isQuote = scene.type === 'quote';
-  const hasCaptions = Boolean(scene.captions?.length || scene.narration);
+  const showPerSlideCaptions =
+    !useGlobalCaptions && Boolean(scene.captions?.length || scene.narration);
 
-  const cardSpring = spring({
-    frame: Math.max(0, frame - 3),
-    fps,
-    config: { damping: 18, stiffness: 130 },
-  });
-  const cardY = interpolate(cardSpring, [0, 1], [34, 0]);
+  const titleSpring = spring({ frame, fps, config: { damping: 18, stiffness: 140 } });
+  const titleY = interpolate(titleSpring, [0, 1], [22, 0]);
 
   const effectiveVisual: SlideVisual | undefined =
     scene.visual ||
@@ -129,7 +118,7 @@ const SceneSlide: React.FC<{
         : {
             type: 'kinetic-headline',
             metric: String(index + 1).padStart(2, '0'),
-            label: scene.tag || 'نکته کلیدی',
+            label: scene.tag || '',
           }
       : undefined);
 
@@ -144,25 +133,73 @@ const SceneSlide: React.FC<{
         variant={index + 1}
       />
 
+      {/* Clean Editorial Stage: Top short title + Generous Center Hero Motion Graphic */}
       <AbsoluteFill
         style={{
           color: theme.text,
           fontFamily: FONT_FAMILY,
           direction: 'rtl',
           paddingTop: 220,
-          paddingBottom: hasCaptions ? 520 : 340,
-          paddingRight: 88,
-          paddingLeft: 132,
+          paddingBottom: 510,
+          paddingRight: 80,
+          paddingLeft: 110,
           display: 'flex',
           flexDirection: 'column',
+          alignItems: 'center',
           justifyContent: 'space-between',
           gap: 24,
         }}
       >
-        {/* Top Motion Graphic Focal Area */}
+        <div
+          style={{
+            transform: `translateY(${titleY}px)`,
+            opacity: titleSpring,
+            textAlign: 'center',
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            gap: 12,
+            maxWidth: 840,
+          }}
+        >
+          {scene.tag ? (
+            <span
+              style={{
+                fontSize: 26,
+                fontWeight: 700,
+                color: theme.accent,
+              }}
+            >
+              {scene.tag}
+            </span>
+          ) : null}
+          <h2
+            style={{
+              margin: 0,
+              fontSize: isQuote ? 44 : 54,
+              lineHeight: 1.38,
+              fontWeight: 800,
+              color: theme.text,
+              textShadow: '0 4px 20px rgba(0, 0, 0, 0.55)',
+            }}
+          >
+            {isQuote ? `«${scene.title}»` : scene.title}
+          </h2>
+          <div
+            style={{
+              width: 96,
+              height: 4,
+              borderRadius: 999,
+              backgroundColor: theme.accent,
+              opacity: 0.85,
+            }}
+          />
+        </div>
+
         <div
           style={{
             flex: 1,
+            width: '100%',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -177,99 +214,21 @@ const SceneSlide: React.FC<{
           ) : null}
         </div>
 
-        {/* Lower Editorial Title Card */}
-        <div
-          style={{
-            transform: `translateY(${cardY}px)`,
-            opacity: cardSpring,
-            display: 'flex',
-            flexDirection: 'column',
-            gap: 16,
-          }}
-        >
+        {scene.highlight ? (
           <div
             style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              fontSize: 25,
+              fontSize: 30,
               fontWeight: 700,
+              color: theme.accent,
+              textAlign: 'center',
             }}
           >
-            <span
-              style={{
-                backgroundColor: `${theme.accent}24`,
-                border: `1.5px solid ${theme.accent}`,
-                color: theme.accent,
-                padding: '6px 18px',
-                borderRadius: 999,
-              }}
-            >
-              {scene.tag || (isQuote ? 'نقل‌قول کلیدی' : 'نکته کلیدی')}
-            </span>
-            <span style={{ color: theme.muted }}>
-              {index + 1} / {total}
-            </span>
+            {scene.highlight}
           </div>
-
-          <div
-            style={{
-              backgroundColor: 'rgba(15, 23, 42, 0.78)',
-              borderRight: `8px solid ${theme.accent}`,
-              borderRadius: 24,
-              padding: '26px 30px',
-              backdropFilter: 'blur(10px)',
-              display: 'flex',
-              flexDirection: 'column',
-              gap: 14,
-              boxShadow: '0 16px 40px rgba(0, 0, 0, 0.4)',
-            }}
-          >
-            <h2
-              style={{
-                margin: 0,
-                fontSize: isQuote ? 36 : 42,
-                lineHeight: 1.45,
-                fontWeight: 800,
-                color: theme.text,
-              }}
-            >
-              {isQuote ? `«${scene.title}»` : scene.title}
-            </h2>
-
-            {!hasCaptions ? (
-              <p
-                style={{
-                  margin: 0,
-                  fontSize: 31,
-                  lineHeight: 1.65,
-                  color: theme.muted,
-                }}
-              >
-                {scene.body}
-              </p>
-            ) : null}
-
-            {scene.highlight ? (
-              <div
-                style={{
-                  padding: '11px 18px',
-                  borderRadius: 14,
-                  backgroundColor: `${theme.accent}24`,
-                  color: theme.accent,
-                  fontSize: 27,
-                  fontWeight: 700,
-                  lineHeight: 1.5,
-                }}
-              >
-                {scene.highlight}
-              </div>
-            ) : null}
-          </div>
-        </div>
+        ) : null}
       </AbsoluteFill>
 
-      {hasCaptions ? (
+      {showPerSlideCaptions ? (
         <ViralCaptions
           captions={scene.captions}
           fallbackText={scene.narration}
@@ -310,33 +269,33 @@ export const BookReel: React.FC<ReelData> = (data) => {
     return { scene, from, duration };
   });
 
-  const progressPct = Math.min(100, (frame / Math.max(1, durationInFrames)) * 100);
+  const allSegments = [
+    { from: 0, duration: hookFrames },
+    ...sceneRanges.map((s) => ({ from: s.from, duration: s.duration })),
+    { from: cursor, duration: outroFrames },
+  ];
+
   const hasPerSlideAudio =
     Boolean(data.hook.resolvedAudio) ||
     data.scenes.some((s) => Boolean(s.resolvedAudio)) ||
     Boolean(data.outro.resolvedAudio);
 
-  const hookHasCaptions = Boolean(data.hook.captions?.length || data.hook.narration);
-  const outroHasCaptions = Boolean(data.outro.captions?.length || data.outro.narration);
+  const useGlobalCaptions = Boolean(data.globalCaptions && data.globalCaptions.length > 0);
+  const hookShowLocalCaptions =
+    !useGlobalCaptions && Boolean(data.hook.captions?.length || data.hook.narration);
+  const outroShowLocalCaptions =
+    !useGlobalCaptions && Boolean(data.outro.captions?.length || data.outro.narration);
 
   const hookVisual: SlideVisual | undefined =
     data.hook.visual ||
     (!data.hook.resolvedMedia
-      ? {
-          type: 'kinetic-headline',
-          metric: '✦',
-          label: `${data.book.title} — ${data.book.author}`,
-        }
+      ? { type: 'dot-matrix', totalDots: 100, highlightDots: 20, label: data.book.chapterTitle }
       : undefined);
 
   const outroVisual: SlideVisual | undefined =
     data.outro.visual ||
     (!data.outro.resolvedMedia
-      ? {
-          type: 'kinetic-headline',
-          metric: 'PubLab',
-          label: data.book.title,
-        }
+      ? { type: 'kinetic-headline', metric: 'PubLab', label: data.book.title }
       : undefined);
 
   return (
@@ -352,59 +311,24 @@ export const BookReel: React.FC<ReelData> = (data) => {
         />
       ) : null}
 
-      {/* Top Progress Bar, Book Header & Kinetic Equalizer */}
+      {/* Minimal Top Book Header */}
       <div
         style={{
           position: 'absolute',
-          top: 92,
-          right: 80,
-          left: 80,
+          top: 112,
+          right: 84,
+          left: 84,
           zIndex: 25,
           direction: 'rtl',
           display: 'flex',
-          flexDirection: 'column',
-          gap: 14,
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          fontSize: 28,
+          fontWeight: 700,
         }}
       >
-        <div
-          style={{
-            height: 6,
-            width: '100%',
-            backgroundColor: 'rgba(255, 255, 255, 0.2)',
-            borderRadius: 999,
-            overflow: 'hidden',
-          }}
-        >
-          <div
-            style={{
-              height: '100%',
-              width: `${progressPct}%`,
-              backgroundColor: data.theme.accent,
-              boxShadow: `0 0 12px ${data.theme.accent}`,
-            }}
-          />
-        </div>
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            fontSize: 25,
-            color: data.theme.text,
-            fontWeight: 600,
-            textShadow: '0 2px 10px rgba(0,0,0,0.65)',
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-            <KineticEqualizer color={data.theme.accent} />
-            <span>
-              {data.book.title} — {data.book.author}
-            </span>
-          </div>
-          <span style={{ color: data.theme.accent, fontWeight: 700 }}>
-            {data.book.chapterLabel}
-          </span>
-        </div>
+        <span style={{ color: data.theme.text, opacity: 0.9 }}>{data.book.title}</span>
+        <span style={{ color: data.theme.accent }}>{data.book.chapterLabel}</span>
       </div>
 
       {/* Hook Sequence */}
@@ -424,16 +348,40 @@ export const BookReel: React.FC<ReelData> = (data) => {
               fontFamily: FONT_FAMILY,
               direction: 'rtl',
               paddingTop: 220,
-              paddingBottom: hookHasCaptions ? 520 : 340,
-              paddingRight: 88,
-              paddingLeft: 132,
+              paddingBottom: 510,
+              paddingRight: 80,
+              paddingLeft: 110,
               display: 'flex',
               flexDirection: 'column',
+              alignItems: 'center',
               justifyContent: 'space-between',
-              gap: 20,
+              gap: 24,
+              textAlign: 'center',
             }}
           >
-            <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <h1
+              style={{
+                margin: 0,
+                fontSize: 60,
+                lineHeight: 1.35,
+                fontWeight: 800,
+                color: data.theme.text,
+                maxWidth: 860,
+                textShadow: '0 6px 26px rgba(0, 0, 0, 0.65)',
+              }}
+            >
+              {data.hook.headline}
+            </h1>
+
+            <div
+              style={{
+                flex: 1,
+                width: '100%',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
               {hookVisual ? (
                 <MotionGraphicStage
                   visual={hookVisual}
@@ -442,44 +390,8 @@ export const BookReel: React.FC<ReelData> = (data) => {
                 />
               ) : null}
             </div>
-
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-              <div
-                style={{
-                  color: data.theme.accent,
-                  fontSize: 28,
-                  fontWeight: 700,
-                }}
-              >
-                {data.book.chapterLabel} • {data.book.chapterTitle}
-              </div>
-              <h1
-                style={{
-                  margin: 0,
-                  fontSize: 56,
-                  lineHeight: 1.38,
-                  fontWeight: 800,
-                  color: data.theme.text,
-                  textShadow: '0 6px 24px rgba(0,0,0,0.75)',
-                }}
-              >
-                {data.hook.headline}
-              </h1>
-              {data.hook.subheadline && !hookHasCaptions ? (
-                <p
-                  style={{
-                    margin: 0,
-                    fontSize: 32,
-                    lineHeight: 1.6,
-                    color: data.theme.muted,
-                  }}
-                >
-                  {data.hook.subheadline}
-                </p>
-              ) : null}
-            </div>
           </AbsoluteFill>
-          {hookHasCaptions ? (
+          {hookShowLocalCaptions ? (
             <ViralCaptions
               captions={data.hook.captions}
               fallbackText={data.hook.narration}
@@ -500,8 +412,8 @@ export const BookReel: React.FC<ReelData> = (data) => {
             theme={data.theme}
             captionStyle={data.captionStyle}
             index={idx}
-            total={data.scenes.length}
             durationInFrames={duration}
+            useGlobalCaptions={useGlobalCaptions}
           />
         </Sequence>
       ))}
@@ -527,16 +439,39 @@ export const BookReel: React.FC<ReelData> = (data) => {
               fontFamily: FONT_FAMILY,
               direction: 'rtl',
               paddingTop: 220,
-              paddingBottom: outroHasCaptions ? 520 : 340,
-              paddingRight: 88,
-              paddingLeft: 132,
+              paddingBottom: 510,
+              paddingRight: 80,
+              paddingLeft: 110,
               display: 'flex',
               flexDirection: 'column',
+              alignItems: 'center',
               justifyContent: 'space-between',
-              gap: 20,
+              gap: 28,
+              textAlign: 'center',
             }}
           >
-            <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <h2
+              style={{
+                margin: 0,
+                fontSize: 52,
+                lineHeight: 1.4,
+                fontWeight: 800,
+                color: data.theme.text,
+                maxWidth: 840,
+              }}
+            >
+              {data.outro.headline}
+            </h2>
+
+            <div
+              style={{
+                flex: 1,
+                width: '100%',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
               {outroVisual ? (
                 <MotionGraphicStage
                   visual={outroVisual}
@@ -548,42 +483,19 @@ export const BookReel: React.FC<ReelData> = (data) => {
 
             <div
               style={{
-                backgroundColor: 'rgba(15, 23, 42, 0.82)',
-                borderRadius: 30,
-                padding: '40px 34px',
-                textAlign: 'center',
-                display: 'flex',
-                flexDirection: 'column',
-                gap: 22,
-                border: `1.5px solid ${data.theme.accent}66`,
+                padding: '18px 36px',
+                borderRadius: 999,
+                backgroundColor: data.theme.accent,
+                color: data.theme.background,
+                fontSize: 32,
+                fontWeight: 800,
+                boxShadow: `0 10px 30px ${data.theme.accent}44`,
               }}
             >
-              <h2
-                style={{
-                  margin: 0,
-                  fontSize: 44,
-                  lineHeight: 1.45,
-                  fontWeight: 800,
-                  color: data.theme.text,
-                }}
-              >
-                {data.outro.headline}
-              </h2>
-              <div
-                style={{
-                  padding: '18px 28px',
-                  borderRadius: 18,
-                  backgroundColor: data.theme.accent,
-                  color: data.theme.background,
-                  fontSize: 30,
-                  fontWeight: 800,
-                }}
-              >
-                {data.outro.cta}
-              </div>
+              {data.outro.cta}
             </div>
           </AbsoluteFill>
-          {outroHasCaptions ? (
+          {outroShowLocalCaptions ? (
             <ViralCaptions
               captions={data.outro.captions}
               fallbackText={data.outro.narration}
@@ -594,6 +506,57 @@ export const BookReel: React.FC<ReelData> = (data) => {
           ) : null}
         </SceneTransitionShell>
       </Sequence>
+
+      {/* Global synced ViralCaptions (when using a single self-recorded voice + editable .srt) */}
+      {useGlobalCaptions ? (
+        <ViralCaptions
+          captions={data.globalCaptions}
+          durationInFrames={durationInFrames}
+          theme={data.theme}
+          captionStyle={data.captionStyle}
+        />
+      ) : null}
+
+      {/* Sleek Bottom Segmented Progress Bar (like modern editorial reels) */}
+      <div
+        style={{
+          position: 'absolute',
+          bottom: 292,
+          right: 120,
+          left: 120,
+          zIndex: 30,
+          display: 'flex',
+          gap: 10,
+          direction: 'rtl',
+        }}
+      >
+        {allSegments.map((seg, i) => {
+          const localProgress = Math.max(
+            0,
+            Math.min(1, (frame - seg.from) / Math.max(1, seg.duration))
+          );
+          return (
+            <div
+              key={i}
+              style={{
+                flex: 1,
+                height: 6,
+                borderRadius: 999,
+                backgroundColor: 'rgba(255, 255, 255, 0.2)',
+                overflow: 'hidden',
+              }}
+            >
+              <div
+                style={{
+                  width: `${localProgress * 100}%`,
+                  height: '100%',
+                  backgroundColor: data.theme.accent,
+                }}
+              />
+            </div>
+          );
+        })}
+      </div>
     </AbsoluteFill>
   );
 };

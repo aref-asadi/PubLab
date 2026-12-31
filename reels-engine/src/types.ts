@@ -27,6 +27,8 @@ export interface CaptionStyle {
 }
 
 export type MotionVisualType =
+  | 'dot-matrix'
+  | 'grid-multiply'
   | 'kinetic-stat'
   | 'versus-split'
   | 'concept-diagram'
@@ -36,17 +38,23 @@ export type MotionVisualType =
 
 export interface SlideVisual {
   type: MotionVisualType;
-  /** Main big metric/symbol for kinetic-stat (e.g. "0 → 1" or "۹۵٪") */
+  /** Main big metric/symbol (e.g. "0 → 1", "۸۰٪", "۱۰۰") */
   metric?: string;
-  /** Caption under metric or spotlight label */
+  /** Short caption under metric or visual */
   label?: string;
+  /** Dot-matrix / grid-multiply total items (default 100) */
+  totalDots?: number;
+  /** Number of highlighted accent dots (e.g. 80 out of 100, or 1 out of 100) */
+  highlightDots?: number;
+  /** Optional secondary color dots count */
+  secondaryDots?: number;
   /** Left/negative side for versus-split */
   leftTitle?: string;
   leftSubtitle?: string;
   /** Right/positive side for versus-split */
   rightTitle?: string;
   rightSubtitle?: string;
-  /** Ordered nodes for concept-diagram or staggered bullets for key-points (2-4 short items) */
+  /** Ordered nodes for concept-diagram or bullets for key-points (2-4 short items) */
   items?: string[];
   /** Author/source tag for quote-spotlight */
   attribution?: string;
@@ -55,9 +63,7 @@ export interface SlideVisual {
 }
 
 export interface SlideMediaFields {
-  /** Preferred: code-driven programmatic motion graphic (zero external files, zero AI slop) */
   visual?: SlideVisual;
-  /** Optional local media file inside workspace/<book>/content/media/ (e.g. Veo/Sora .mp4 or custom .svg) */
   media?: string;
   mediaType?: 'image' | 'video';
   mediaPrompt?: string;
@@ -95,13 +101,14 @@ export interface ReelData {
   book: BookMeta;
   theme: ReelTheme;
   fps: number;
-  /** Free zero-API Persian neural voice for automatic local/cloud TTS ("fa-IR-FaridNeural" | "fa-IR-DilaraNeural") */
   voice?: string;
   audio?: string;
   music?: string;
   musicVolume?: number;
   resolvedAudio?: string;
   resolvedMusic?: string;
+  /** Global word-level captions synced to a single full-reel voice recording (from editable .srt) */
+  globalCaptions?: CaptionWord[];
   captionStyle?: CaptionStyle;
   hook: HookSlide;
   scenes: ContentScene[];

@@ -116,11 +116,10 @@ export const ContentPromptStudio: React.FC = () => {
   const [loadingChapters, setLoadingChapters] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
 
-  const [agentMode, setAgentMode] = useState<ContentAgentMode>('local-json');
+  const [agentMode, setAgentMode] = useState<ContentAgentMode>('self-voice-local');
   const [visualMode, setVisualMode] = useState<ContentVisualMode>('motion-graphics');
-  const [tone, setTone] = useState<ContentTone>('contrarian');
-  const [batchMode, setBatchMode] = useState<ContentBatchMode>('per-chapter');
-  const [targetDurationSec, setTargetDurationSec] = useState<number>(55);
+  const [tone, setTone] = useState<ContentTone>('storytelling');
+  const [batchMode, setBatchMode] = useState<ContentBatchMode>('combined');
   const [includeCaptions, setIncludeCaptions] = useState<boolean>(true);
   const [extraNotes, setExtraNotes] = useState<string>('');
   const [copied, setCopied] = useState(false);
@@ -249,7 +248,6 @@ export const ContentPromptStudio: React.FC = () => {
       visualMode,
       tone,
       batchMode,
-      targetDurationSec,
       includeCaptions,
       extraNotes,
     });
@@ -261,7 +259,6 @@ export const ContentPromptStudio: React.FC = () => {
     visualMode,
     tone,
     batchMode,
-    targetDurationSec,
     includeCaptions,
     extraNotes,
   ]);
@@ -326,8 +323,8 @@ export const ContentPromptStudio: React.FC = () => {
                 <div>
                   <h2>استودیوی پرامپت تولید محتوا (PubLab)</h2>
                   <p>
-                    کتاب و فصل‌های دلخواه را انتخاب کنید: حالت چت جمینای (رندر لوکال) یا حالت کلاد
-                    Gemini Task / GPT (تولید و تحویل مستقیم MP4).
+                    فصل‌های دلخواه را انتخاب کنید؛ مدت‌زمان هوشمندانه توسط مدل تنظیم می‌شود و با انتخاب
+                    چند فصل به‌صورت پیش‌فرض یک ویدیوی یکپارچه تولید می‌گردد.
                   </p>
                 </div>
               </div>
@@ -520,23 +517,27 @@ export const ContentPromptStudio: React.FC = () => {
 
                 <div className="cps-section">
                   <div className="cps-section-head">
-                    <span>۳. مدل پرامپت و سبک ریلز</span>
+                    <span>۳. حالت اجرا و سبک ریلز (زمان‌بندی هوشمند)</span>
                   </div>
+                  <div className="cps-field">
+                    <label>حالت اجرا (۳ مدل)</label>
+                    <select
+                      value={agentMode}
+                      onChange={(e) => setAgentMode(e.target.value as ContentAgentMode)}
+                    >
+                      <option value="self-voice-local">
+                        ضبط با صدای خودم + زیرنویس قابل ویرایش + موشن‌گرافیک لوکال (پیشنهادی)
+                      </option>
+                      <option value="local-json">
+                        چت جمینای + MCP (تولید JSON ← رندر لوکال)
+                      </option>
+                      <option value="cloud-autonomous">
+                        Gemini Task / GPT & Codex (رندر کلاد ← دانلود مستقیم MP4)
+                      </option>
+                    </select>
+                  </div>
+
                   <div className="cps-grid-2">
-                    <div className="cps-field">
-                      <label>حالت اجرا (۲ مدل)</label>
-                      <select
-                        value={agentMode}
-                        onChange={(e) => setAgentMode(e.target.value as ContentAgentMode)}
-                      >
-                        <option value="local-json">
-                          چت جمینای + MCP (تولید JSON ← رندر لوکال)
-                        </option>
-                        <option value="cloud-autonomous">
-                          Gemini Task / GPT & Codex (رندر کلاد ← دانلود MP4)
-                        </option>
-                      </select>
-                    </div>
                     <div className="cps-field">
                       <label>سبک بصری ریلز</label>
                       <select
@@ -544,7 +545,7 @@ export const ContentPromptStudio: React.FC = () => {
                         onChange={(e) => setVisualMode(e.target.value as ContentVisualMode)}
                       >
                         <option value="motion-graphics">
-                          موشن‌گرافیک ادیتوریال (پیشنهادی — بدون AI Slop)
+                          موشن‌گرافیک ادیتوریال رنگی (پیشنهادی)
                         </option>
                         <option value="native-video">موشن‌گرافیک + کلیپ ویدیویی کوتاه</option>
                         <option value="editorial-svg">موشن‌گرافیک + تصویرسازی برداری SVG</option>
@@ -556,20 +557,10 @@ export const ContentPromptStudio: React.FC = () => {
                         value={tone}
                         onChange={(e) => setTone(e.target.value as ContentTone)}
                       >
+                        <option value="storytelling">داستان‌گو و محاوره‌ای شیک</option>
                         <option value="contrarian">چالشی و خلاف جریان</option>
                         <option value="analytical">تحلیلی و آموزشی</option>
-                        <option value="storytelling">داستان‌گو و سینمایی</option>
                       </select>
-                    </div>
-                    <div className="cps-field">
-                      <label>مدت‌زمان هدف هر ریلز (ثانیه)</label>
-                      <input
-                        type="number"
-                        min={25}
-                        max={90}
-                        value={targetDurationSec}
-                        onChange={(e) => setTargetDurationSec(Number(e.target.value) || 55)}
-                      />
                     </div>
                   </div>
 
@@ -580,8 +571,10 @@ export const ContentPromptStudio: React.FC = () => {
                         value={batchMode}
                         onChange={(e) => setBatchMode(e.target.value as ContentBatchMode)}
                       >
-                        <option value="per-chapter">برای هر فصل یک ریلز مجزا بساز</option>
-                        <option value="combined">همه فصل‌های انتخابی را در یک ریلز ترکیب کن</option>
+                        <option value="combined">
+                          همه فصل‌های انتخابی در یک ویدیوی واحد (پیشنهادی)
+                        </option>
+                        <option value="per-chapter">برای هر فصل یک ویدیوی مجزا بساز</option>
                       </select>
                     </div>
                   )}
@@ -607,7 +600,7 @@ export const ContentPromptStudio: React.FC = () => {
                     <label>یادداشت اضافی برای ایجنت (اختیاری)</label>
                     <textarea
                       rows={2}
-                      placeholder="مثلاً: روی مثال شرکت PayPal تمرکز کن، یا پالت رنگی زمردی/طلایی استفاده کن..."
+                      placeholder="مثلاً: پالت رنگی سبز زمردی و طلایی باشد، یا روی مثال PayPal تمرکز کن..."
                       value={extraNotes}
                       onChange={(e) => setExtraNotes(e.target.value)}
                     />
@@ -649,9 +642,16 @@ export const ContentPromptStudio: React.FC = () => {
                   }
                 />
 
-                {agentMode === 'local-json' ? (
+                {agentMode === 'self-voice-local' ? (
                   <div className="cps-muted">
-                    پس از مرج PR ایجنت، داخل پوشه <code>reels-engine/</code> فقط بزنید:{' '}
+                    مسیر صدای خودتان: فایل صوتی را در{' '}
+                    <code dir="ltr">workspace/{selectedBook || '<book>'}/content/media/</code>{' '}
+                    بگذارید ← <code>npm run transcribe -- ...</code> (ساخت و ویرایش `.srt`) ←{' '}
+                    <code>npm run render -- ...</code> (بهبود کیفیت صدا + رندر کم‌حجم MP4).
+                  </div>
+                ) : agentMode === 'local-json' ? (
+                  <div className="cps-muted">
+                    پس از مرج PR ایجنت، داخل پوشه <code>reels-engine/</code> بزنید:{' '}
                     <code dir="ltr">
                       npm run render -- ../workspace/{selectedBook || '<book>'}/content/&lt;reel&gt;.json
                     </code>
