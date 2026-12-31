@@ -1,9 +1,9 @@
 {
-  "name": "md-book",
+  "name": "publab",
   "private": true,
-  "version": "2.1.0",
+  "version": "2.2.0",
   "type": "module",
-  "description": "100% client-side Markdown-to-DOCX book & academic typesetting studio for GitHub Pages",
+  "description": "Unified client-side Persian book & thesis typesetting (Markdown to DOCX) and Instagram Reels content studio",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
