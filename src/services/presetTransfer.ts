@@ -1,17 +1,17 @@
 import type { BookStyleConfig, TypographyPreset } from '../types/book';
 
 export interface PresetExportEnvelope {
-  schema: 'md-book-preset/v1';
+  schema: 'publab-preset/v1' | 'md-book-preset/v1';
   exportedAt: string;
   preset: TypographyPreset;
 }
 
 /**
- * Serializes a TypographyPreset into a portable `.mdbook-preset.json` Blob.
+ * Serializes a TypographyPreset into a portable `.publab-preset.json` Blob.
  */
 export function buildPresetJsonBlob(preset: TypographyPreset): Blob {
   const envelope: PresetExportEnvelope = {
-    schema: 'md-book-preset/v1',
+    schema: 'publab-preset/v1',
     exportedAt: new Date().toISOString(),
     preset,
   };
@@ -21,7 +21,7 @@ export function buildPresetJsonBlob(preset: TypographyPreset): Blob {
 }
 
 /**
- * Parses and validates an uploaded `.mdbook-preset.json` (or raw BookStyleConfig JSON).
+ * Parses and validates an uploaded `.publab-preset.json` / `.mdbook-preset.json` (or raw BookStyleConfig JSON).
  */
 export function parsePresetJson(rawText: string, fallbackName: string): TypographyPreset {
   const parsed = JSON.parse(rawText) as Partial<PresetExportEnvelope> & {
@@ -37,16 +37,18 @@ export function parsePresetJson(rawText: string, fallbackName: string): Typograp
   };
 
   const candidatePreset = parsed.preset ?? (parsed.config ? parsed : null);
-  const config = candidatePreset?.config ?? (parsed.page && parsed.fonts ? (parsed as unknown as BookStyleConfig) : null);
+  const config =
+    candidatePreset?.config ??
+    (parsed.page && parsed.fonts ? (parsed as unknown as BookStyleConfig) : null);
 
   if (!config || !config.page || !config.fonts || !config.body || !config.headings) {
-    throw new Error('فایل JSON ساختار معتبر پریست md-book را ندارد.');
+    throw new Error('فایل JSON ساختار معتبر پریست PubLab را ندارد.');
   }
 
   const cleanName = (
     candidatePreset?.localizedName ||
     candidatePreset?.name ||
-    fallbackName.replace(/\.mdbook-preset\.json$|\.json$/i, '')
+    fallbackName.replace(/\.(?:publab|mdbook)-preset\.json$|\.json$/i, '')
   ).trim();
 
   return {

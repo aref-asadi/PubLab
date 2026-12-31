@@ -428,7 +428,7 @@ export const App: React.FC = () => {
 
   const handleExportZip = async () => {
     const blob = await exportProjectZip(project);
-    downloadBlob(blob, `${project.name || 'md-book'}.mdbook.zip`);
+    downloadBlob(blob, `${project.name || 'PubLab'}.mdbook.zip`);
     setStatusMsg('بکاپ کامل پروژه (شامل تصاویر و فونت‌ها) ذخیره شد.');
   };
 
@@ -505,7 +505,7 @@ export const App: React.FC = () => {
             {sidebarCollapsed ? <PanelRightOpen size={15} /> : <PanelRightClose size={15} />}
           </button>
           <BookOpen size={20} color="#2563eb" />
-          <span>md-book</span>
+          <span>PubLab</span>
 
           <button
             type="button"

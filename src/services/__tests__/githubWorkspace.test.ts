@@ -180,8 +180,8 @@ describe('githubWorkspace service', () => {
     expect(resTask).not.toMatch(/\.pdf/i);
 
     const prompt = buildShortAgentPrompt(DEFAULT_GITHUB_CONFIG, 'my-thesis');
-    expect(prompt).toContain('contrarianist/md-book');
-    expect(prompt).toContain('aref-asadi/md-book');
+    expect(prompt).toContain('contrarianist/PubLab');
+    expect(prompt).toContain('aref-asadi/PubLab');
     expect(prompt).toContain('00-meta.md');
   });
 });

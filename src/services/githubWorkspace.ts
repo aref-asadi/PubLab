@@ -110,7 +110,7 @@ const CONFIG_STORAGE_KEY = 'mdbook_github_config_v1';
 
 export const DEFAULT_GITHUB_CONFIG: GitHubRepoConfig = {
   owner: 'aref-asadi',
-  repo: 'md-book',
+  repo: 'PubLab',
   branch: 'main',
   forkOwner: 'contrarianist',
   token: '',
@@ -866,8 +866,8 @@ export function buildBookTaskMd(opts: {
           .join('\n')}\n`
       : '';
 
-  const upstream = opts.repoCfg ? `${opts.repoCfg.owner}/${opts.repoCfg.repo}` : 'aref-asadi/md-book';
-  const fork = opts.repoCfg ? `${opts.repoCfg.forkOwner}/${opts.repoCfg.repo}` : 'contrarianist/md-book';
+  const upstream = opts.repoCfg ? `${opts.repoCfg.owner}/${opts.repoCfg.repo}` : 'aref-asadi/PubLab';
+  const fork = opts.repoCfg ? `${opts.repoCfg.forkOwner}/${opts.repoCfg.repo}` : 'contrarianist/PubLab';
 
   return [
     `# مأموریت پروژه ترجمه کتاب: ${opts.title}`,
@@ -875,7 +875,7 @@ export function buildBookTaskMd(opts: {
     `- **مسیر پروژه (محدوده مجاز تغییرات):** فقط \`workspace/${opts.slug}/\``,
     opts.author?.trim() ? `- **نویسنده:** ${opts.author.trim()}` : '',
     `- **پروفایل لحن انتخاب‌شده:** ${tone.label}`,
-    '- **هدف:** ترجمه **کامل، انسانی و بدون هیچ‌گونه حذفیات** از تمام فایل‌های منبع Markdown (متن اصلی انگلیسی در `sources/`) به فارسی روان و تولید فایل‌های Markdown آماده صفحه‌آرایی برای موتور `md-book` (قالب پاب‌لب).',
+    '- **هدف:** ترجمه **کامل، انسانی و بدون هیچ‌گونه حذفیات** از تمام فایل‌های منبع Markdown (متن اصلی انگلیسی در `sources/`) به فارسی روان و تولید فایل‌های Markdown آماده صفحه‌آرایی برای موتور `PubLab` (قالب پاب‌لب).',
     opts.notes?.trim() ? `- **توضیحات تکمیلی:** ${opts.notes.trim()}` : '',
     '',
     '## اصول ثابت کیفیت ترجمه (بسیار مهم)',
@@ -894,7 +894,7 @@ export function buildBookTaskMd(opts: {
     '|---|---|---|---|',
     chapterRows,
     assetsSection,
-    '## قرارداد خروجی برای موتور `md-book` (قالب پاب‌لب)',
+    '## قرارداد خروجی برای موتور `PubLab` (قالب پاب‌لب)',
     '- **فایل `00-meta.md` کاملاً قفل و نهایی است:** به هیچ وجه `00-meta.md` را ویرایش، بازنویسی یا حذف نکن. تغییرات تو فقط باید در `chapters/*.md` و `glossary.md` باشد.',
     '- داخل فایل‌های `chapters/` هیچ YAML Frontmatter نگذار؛ تمام فایل‌های داخل `chapters/` به‌صورت خودکار و به ترتیب عددی در اپلیکیشن به هم متصل می‌شوند.',
     '- **سلسله‌مراتب تیترها:** جداکننده بخش (در صورت وجود) با `:::part بخش اول` (بدون `#` داخل بلوک)؛ عنوان هر فصل، پیشگفتار، مقدمه، نتیجه‌گیری یا پیوست همیشه با `#` (`Heading 1`) تا هم در فهرست مطالب و هم در سرصفحه (Header) صفحات نمایش داده شود؛ تیتر اصلی داخل فصل با `##` (`Heading 2`)؛ زیرتیتر داخل فصل با `###` (`Heading 3`)؛ و در صورت نیاز به سطح چهارم از خط مستقل **بولد** (متن معمولی بولد) استفاده کن.',
@@ -954,8 +954,8 @@ export function buildResearchTaskMd(opts: {
           .join('\n')}\n`
       : '';
 
-  const upstream = opts.repoCfg ? `${opts.repoCfg.owner}/${opts.repoCfg.repo}` : 'aref-asadi/md-book';
-  const fork = opts.repoCfg ? `${opts.repoCfg.forkOwner}/${opts.repoCfg.repo}` : 'contrarianist/md-book';
+  const upstream = opts.repoCfg ? `${opts.repoCfg.owner}/${opts.repoCfg.repo}` : 'aref-asadi/PubLab';
+  const fork = opts.repoCfg ? `${opts.repoCfg.forkOwner}/${opts.repoCfg.repo}` : 'contrarianist/PubLab';
 
   return [
     `# مأموریت نگارش گزارش پایان‌نامه: ${opts.slug}`,
@@ -982,7 +982,7 @@ export function buildResearchTaskMd(opts: {
     '- **`chapters/05-discussion-conclusion.md` (`# فصل پنجم: بحث و نتیجه‌گیری`):** به‌طور کامل بر اساس مقایسه یافته‌های فصل ۴ با مقالات و پیشینه پژوهش نگارش شود.',
     '- **`chapters/99-english-back.md`:** در صورت وجود مشخصات انگلیسی در پروپوزال، `:::english-declaration` و `:::english-abstract` را اضافه کن.',
     '',
-    '## یکپارچگی منابع و قرارداد خروجی `md-book`',
+    '## یکپارچگی منابع و قرارداد خروجی `PubLab`',
     '- **یکپارچگی منابع (بسیار مهم):** تمام کلیدهای استناد در تمام فصول (`[@authorYear]`) باید به یک منبع واحد و یکپارچه در فایل **`references.json`** (آرایه JSON با فیلدهای `key, type, author, title, journal, year, volume, pages, doi`) متصل باشند تا شماره‌گذاری Vancouver در کل پایان‌نامه بدون تکرار و تعارض تولید شود. در تمام فصول از تکرار یک منبع با دو کلید متفاوت خودداری کن.',
     '- داخل فایل‌های `chapters/` هیچ YAML Frontmatter نگذار و اول زیرتیترها (`##`، `###`، `####`) شماره دستی ننویس.',
     '- جداول: یک خط قبل از جدول `جدول: عنوان جدول {#tbl:id}` (برای جدول انگلیسی/عریض `{#tbl:id ltr compact}`) و ارجاع در متن `[@tbl:id]`.',
