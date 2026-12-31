@@ -2,7 +2,7 @@ export function buildAgentPromptForPreset(presetId: string, presetName: string):
   const isThesis = presetId === 'academic-alborz-thesis' || presetId === 'academic-persian-thesis';
 
   if (isThesis) {
-    return `# دستورالعمل تولید Markdown استاندارد برای md-book (${presetName})
+    return `# دستورالعمل تولید Markdown استاندارد برای PubLab (${presetName})
 
 خروجی را دقیقاً در قالب یک فایل Markdown یکپارچه و منطبق بر دستورالعمل دی ۱۴۰۲ دانشگاه علوم پزشکی البرز تولید کن:
 
@@ -83,7 +83,7 @@ en_year: February 2026
 `;
   }
 
-  return `# دستورالعمل تولید Markdown استاندارد برای md-book (${presetName})
+  return `# دستورالعمل تولید Markdown استاندارد برای PubLab (${presetName})
 
 خروجی را دقیقاً در قالب یک فایل Markdown یکپارچه و آماده صفحه‌آرایی تولید کن:
 

@@ -3,7 +3,7 @@ import { getPresetById } from '../presets';
 
 const DEFAULT_MARKDOWN = `---
 preset: academic-alborz-thesis
-title: راهنمای عملی صفحه‌آرایی با md-book
+title: راهنمای عملی صفحه‌آرایی با PubLab
 author: نویسنده نمونه
 year: ۱۴۰۵
 university: دانشگاه علوم پزشکی البرز
@@ -23,7 +23,7 @@ lof: auto
 
 # فصل اول: درآمدی بر صفحه‌آرایی مدرن
 
-نوشتن کتاب یا پایان‌نامه با Markdown به شما اجازه می‌دهد تمام تمرکز خود را روی محتوا بگذارید. سپس موتور صفحه‌آرایی **md-book** متن شما را با تمام استانداردهای نشر به فایل Word آماده چاپ تبدیل می‌کند[^1]. مطابق پژوهش انجام‌شده، رعایت اصول تایپوگرافی فارسی خوانایی را به شکل محسوسی افزایش می‌دهد [@rezai1402].
+نوشتن کتاب یا پایان‌نامه با Markdown به شما اجازه می‌دهد تمام تمرکز خود را روی محتوا بگذارید. سپس موتور صفحه‌آرایی **PubLab** متن شما را با تمام استانداردهای نشر به فایل Word آماده چاپ تبدیل می‌کند[^1]. مطابق پژوهش انجام‌شده، رعایت اصول تایپوگرافی فارسی خوانایی را به شکل محسوسی افزایش می‌دهد [@rezai1402].
 
 پاراگراف دوم به صورت خودکار دارای تورفتگی سرخط است تا جریان خوانش چشم روی صفحه طبیعی و حرفه‌ای باشد. همچنین ارجاع به جداول مانند [@tbl:compare] و منابع بین‌المللی مانند [@smith2024] به صورت خودکار شماره‌گذاری و مرتب می‌شود.
 
@@ -83,13 +83,13 @@ export function createDefaultProject(): BookProject {
   const defaultPreset = getPresetById('academic-alborz-thesis');
   return {
     id: 'default-book',
-    name: 'راهنمای عملی صفحه‌آرایی با md-book',
+    name: 'راهنمای عملی صفحه‌آرایی با PubLab',
     updatedAt: new Date().toISOString(),
     markdown: DEFAULT_MARKDOWN,
     bibtex: DEFAULT_REFERENCES_JSON,
     cover: {
       enabled: true,
-      title: 'راهنمای عملی صفحه‌آرایی با md-book',
+      title: 'راهنمای عملی صفحه‌آرایی با PubLab',
       author: 'نویسنده نمونه',
       year: '۱۴۰۵',
     },

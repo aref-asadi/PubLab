@@ -60,7 +60,7 @@ export async function importProjectZip(file: File): Promise<BookProject> {
   const parsedConfig = JSON.parse(configStr);
   const project: BookProject = {
     id: parsedConfig.id || `project-${Date.now()}`,
-    name: parsedConfig.name || file.name.replace(/\.zip$/i, ''),
+    name: parsedConfig.name || file.name.replace(/(?:\.publab)?\.zip$/i, ''),
     updatedAt: new Date().toISOString(),
     markdown,
     bibtex,
