@@ -23,7 +23,7 @@ export function extractEditorialBlocks(markdown: string): {
   const markdownWithTokens = markdown.replace(
     containerRegex,
     (_full, rawKind: string, rawTitle: string | undefined, rawBody: string) => {
-      const id = `MDBOOK_BLOCK_${++idx}`;
+      const id = `PUBLAB_BLOCK_${++idx}`;
       const normalizedKind: EditorialBlockReplacement['kind'] =
         rawKind === 'part'
           ? 'part'

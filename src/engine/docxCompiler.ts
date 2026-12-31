@@ -143,13 +143,13 @@ function protectMathExpressions(markdown: string): {
     if (part.startsWith('```')) return part;
 
     let out = part.replace(/\$\$([\s\S]+?)\$\$/g, (_m, expr: string) => {
-      const token = `MDBOOKMATHDISPLAY${idx++}END`;
+      const token = `PUBLABMATHDISPLAY${idx++}END`;
       mathMap.set(token, { expr: expr.trim(), display: true });
       return token;
     });
 
     out = out.replace(/(?<!\$)\$(?!\s)([^$\n]+?)(?<!\s)\$(?!\$)/g, (_m, expr: string) => {
-      const token = `MDBOOKMATHINLINE${idx++}END`;
+      const token = `PUBLABMATHINLINE${idx++}END`;
       mathMap.set(token, { expr: expr.trim(), display: false });
       return token;
     });
@@ -394,7 +394,7 @@ function parseInlineRuns(
       }
 
       const parts = token.content.split(
-        /(\[\^[^\]]+\]|MDBOOKMATH(?:DISPLAY|INLINE)\d+END)/g
+        /(\[\^[^\]]+\]|PUBLABMATH(?:DISPLAY|INLINE)\d+END)/g
       );
       for (const part of parts) {
         if (!part) continue;
@@ -961,14 +961,14 @@ export async function compileProjectToDocx(
     const token = tokens[i];
 
     if (token.type === 'html_block') {
-      const tcapMatch = token.content.match(/<!--\s*(MDBOOK_TCAP_\d+)\s*-->/);
+      const tcapMatch = token.content.match(/<!--\s*(PUBLAB_TCAP_\d+)\s*-->/);
       if (tcapMatch && tableCaptionsById.has(tcapMatch[1])) {
         pendingTableCaptionMeta = tableCaptionsById.get(tcapMatch[1])!;
         i += 1;
         continue;
       }
 
-      const tnoteMatch = token.content.match(/<!--\s*(MDBOOK_TNOTE_\d+)\s*-->/);
+      const tnoteMatch = token.content.match(/<!--\s*(PUBLAB_TNOTE_\d+)\s*-->/);
       if (tnoteMatch && tableNotesById.has(tnoteMatch[1])) {
         const noteText = tableNotesById.get(tnoteMatch[1])!;
         const noteIsLatin = isPredominantlyLatin(noteText);
@@ -997,7 +997,7 @@ export async function compileProjectToDocx(
         continue;
       }
 
-      const blockMatch = token.content.match(/<!--\s*(MDBOOK_BLOCK_\d+)\s*-->/);
+      const blockMatch = token.content.match(/<!--\s*(PUBLAB_BLOCK_\d+)\s*-->/);
       if (blockMatch && editorialBlocks.has(blockMatch[1])) {
         const blk = editorialBlocks.get(blockMatch[1])!;
         if (blk.kind === 'part') {
@@ -1367,7 +1367,7 @@ export async function compileProjectToDocx(
       }
 
       const textWithoutMathTokens = inlineText
-        .replace(/MDBOOKMATH(?:DISPLAY|INLINE)\d+END/g, '')
+        .replace(/PUBLABMATH(?:DISPLAY|INLINE)\d+END/g, '')
         .trim();
       const paraIsLatin = isRtl && isPredominantlyLatin(textWithoutMathTokens);
       const applyIndent =
@@ -1761,7 +1761,7 @@ export async function compileProjectToDocx(
 
       const nextIsTableNote =
         tokens[i + 1]?.type === 'html_block' &&
-        /MDBOOK_TNOTE_\d+/.test(tokens[i + 1].content);
+        /PUBLAB_TNOTE_\d+/.test(tokens[i + 1].content);
       if (!nextIsTableNote) {
         currentChunk.push(
           new Paragraph({
@@ -3027,7 +3027,7 @@ export async function compileProjectToDocx(
 
   const doc = new Document({
     title: cover.title || project.name,
-    creator: cover.author || 'md-book',
+    creator: cover.author || 'PubLab',
     features: {
       updateFields: true,
     },

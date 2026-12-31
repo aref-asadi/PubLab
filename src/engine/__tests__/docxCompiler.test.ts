@@ -98,7 +98,7 @@ describe('DOCX compiler OpenXML output', () => {
     expect(docXml).toContain('w:fldCharType="begin" w:dirty="true"');
     expect(docXml).toContain('<w:bidi w:val="0"/><w:ind w:left="0" w:right="0" w:firstLine="0"/><w:jc w:val="left"/>');
     expect(docXml).toContain('<m:f>');
-    expect(docXml).not.toContain('MDBOOKMATH');
+    expect(docXml).not.toContain('PUBLABMATH');
     expect(docXml).toContain('July 2026');
     expect(docXml).not.toContain('۲۰۲۶ July');
     expect(docXml).toContain('<m:rPr><m:nor/></m:rPr><w:rPr><w:rtl/></w:rPr>');

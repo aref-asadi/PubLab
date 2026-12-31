@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { extractEditorialBlocks, parseAbbreviations } from '../editorialBlocks';
 import { extractOutlineItems } from '../../components/DocumentOutline';
-import { parsePresetJson } from '../../services/presetTransfer';
+import { buildPresetJsonBlob, parsePresetJson } from '../../services/presetTransfer';
 import { getPresetById } from '../../presets';
 
 describe('editorial blocks, outline & preset transfer', () => {
@@ -31,7 +31,7 @@ describe('editorial blocks, outline & preset transfer', () => {
       title: 'خلاصه ایده',
       body: 'نوآوری‌های بازارساز موتور اصلی توسعه پایدار هستند.',
     });
-    expect(markdownWithTokens).toContain('<!-- MDBOOK_BLOCK_1 -->');
+    expect(markdownWithTokens).toContain('<!-- PUBLAB_BLOCK_1 -->');
   });
 
   it('parses abbreviation lines with pipe or colon separators', () => {
@@ -67,17 +67,18 @@ describe('editorial blocks, outline & preset transfer', () => {
     expect(items[3]).toMatchObject({ level: 3, text: 'جزئیات', previewHeadingIndex: 2 });
   });
 
-  it('round-trips portable .mdbook-preset.json and rejects malformed JSON', () => {
+  it('round-trips portable .publab-preset.json and rejects invalid presets', async () => {
     const preset = getPresetById('book-persian-vaziri');
-    const json = JSON.stringify({
-      schema: 'md-book-preset/v1',
-      exportedAt: '2026-12-23T00:00:00Z',
-      preset,
-    });
-    const parsed = parsePresetJson(json, 'vaziri.mdbook-preset.json');
+    const json = await buildPresetJsonBlob(preset).text();
+    expect(JSON.parse(json).schema).toBe('publab-preset/v1');
+    const parsed = parsePresetJson(json, 'vaziri.publab-preset.json');
     expect(parsed.localizedName).toBe(preset.localizedName);
     expect(parsed.config.page.widthMm).toBe(170);
 
+    const raw = parsePresetJson(JSON.stringify(preset.config), 'vaziri.publab-preset.json');
+    expect(raw.localizedName).toBe('vaziri');
+    const unsupported = JSON.stringify({ schema: 'publab-preset/v2', preset });
+    expect(() => parsePresetJson(unsupported, 'unsupported.json')).toThrow();
     expect(() => parsePresetJson('{"hello":"world"}', 'bad.json')).toThrow();
   });
 });

@@ -106,7 +106,7 @@ export interface BookChapterSourceSpec {
 export const DOCLING_BATCH_COMMAND =
   'docling . --to md --image-export-mode referenced --output .';
 
-const CONFIG_STORAGE_KEY = 'mdbook_github_config_v1';
+const CONFIG_STORAGE_KEY = 'publab_github_config_v1';
 
 export const DEFAULT_GITHUB_CONFIG: GitHubRepoConfig = {
   owner: 'aref-asadi',
