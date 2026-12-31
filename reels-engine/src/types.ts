@@ -9,9 +9,9 @@ export interface ReelTheme {
   background: string;
   surface: string;
   accent: string;
+  secondaryAccent?: string;
   text: string;
   muted: string;
-  secondaryAccent?: string;
 }
 
 export interface CaptionWord {
@@ -27,6 +27,12 @@ export interface CaptionStyle {
 }
 
 export type MotionVisualType =
+  | 'axis-progress'
+  | 'contrarian-crowd'
+  | 'competition-vs-monopoly'
+  | 'bar-chart'
+  | 'venn-overlap'
+  | 'spotlight-icon'
   | 'dot-matrix'
   | 'grid-multiply'
   | 'kinetic-stat'
@@ -35,6 +41,24 @@ export type MotionVisualType =
   | 'quote-spotlight'
   | 'key-points'
   | 'kinetic-headline';
+
+export type SpotlightIconName =
+  | 'gem'
+  | 'split-city'
+  | 'rocket'
+  | 'monolith'
+  | 'lightbulb'
+  | 'target'
+  | 'crown'
+  | 'shield'
+  | 'compass'
+  | 'book';
+
+export interface BarChartItem {
+  label: string;
+  value: number;
+  highlight?: boolean;
+}
 
 export interface SlideVisual {
   type: MotionVisualType;
@@ -48,17 +72,24 @@ export interface SlideVisual {
   highlightDots?: number;
   /** Optional secondary color dots count */
   secondaryDots?: number;
-  /** Left/negative side for versus-split */
+  /** Left/negative side for versus-split or competition-vs-monopoly */
   leftTitle?: string;
   leftSubtitle?: string;
-  /** Right/positive side for versus-split */
+  /** Right/positive side for versus-split or competition-vs-monopoly */
   rightTitle?: string;
   rightSubtitle?: string;
-  /** Ordered nodes for concept-diagram or bullets for key-points (2-4 short items) */
+  /** Axis labels for axis-progress (e.g. horizontal 1→n vs vertical 0→1) */
+  xLabel?: string;
+  yLabel?: string;
+  /** Data bars for bar-chart (2-5 items, value 0-100) */
+  bars?: BarChartItem[];
+  /** Built-in animated vector scene for spotlight-icon */
+  icon?: SpotlightIconName;
+  /** Ordered nodes for concept-diagram, bullets for key-points, or circles for venn-overlap */
   items?: string[];
   /** Author/source tag for quote-spotlight */
   attribution?: string;
-  /** Optional subtle badge text */
+  /** Small eyebrow tag inside the visual */
   badge?: string;
 }
 
@@ -70,7 +101,6 @@ export interface SlideMediaFields {
   audio?: string;
   captions?: CaptionWord[];
   narration?: string;
-  // Resolved internal paths populated by render-reel.mjs
   resolvedMedia?: string;
   resolvedAudio?: string;
 }
