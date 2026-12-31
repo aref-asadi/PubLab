@@ -18,8 +18,8 @@ function buildFallbackWords(text: string, durationSec: number): CaptionWord[] {
     .filter(Boolean);
   if (rawWords.length === 0) return [];
 
-  const startOffset = 0.12;
-  const usableSec = Math.max(0.5, durationSec - 0.35);
+  const startOffset = 0.1;
+  const usableSec = Math.max(0.5, durationSec - 0.3);
   const weights = rawWords.map((w) => Math.max(2, w.length));
   const totalWeight = weights.reduce((a, b) => a + b, 0);
 
@@ -58,6 +58,12 @@ function chunkWords(words: CaptionWord[], maxWords: number, maxChars = 28): Capt
   return chunks;
 }
 
+/**
+ * Clean, minimal Instagram editorial subtitles (no heavy dark box around the line):
+ * - Active spoken word gets a vibrant accent highlight pill with subtle spring pop
+ * - Previously spoken words stay crisp white
+ * - Upcoming words stay softly muted
+ */
 export const ViralCaptions: React.FC<ViralCaptionsProps> = ({
   captions,
   fallbackText,
@@ -86,7 +92,7 @@ export const ViralCaptions: React.FC<ViralCaptionsProps> = ({
   let activeChunkIndex = chunks.findIndex((chunk, idx) => {
     const chunkStart = chunk[0].startSec;
     const nextChunkStart =
-      idx < chunks.length - 1 ? chunks[idx + 1][0].startSec : chunk[chunk.length - 1].endSec + 0.6;
+      idx < chunks.length - 1 ? chunks[idx + 1][0].startSec : chunk[chunk.length - 1].endSec + 0.8;
     return currentSec >= chunkStart - 0.05 && currentSec < nextChunkStart;
   });
 
@@ -99,10 +105,10 @@ export const ViralCaptions: React.FC<ViralCaptionsProps> = ({
   const chunkEntrance = spring({
     frame: Math.max(0, frame - chunkStartFrame),
     fps,
-    config: { damping: 16, stiffness: 220 },
+    config: { damping: 18, stiffness: 220 },
   });
-  const chunkY = interpolate(chunkEntrance, [0, 1], [14, 0]);
-  const chunkOpacity = interpolate(chunkEntrance, [0, 1], [0.4, 1]);
+  const chunkY = interpolate(chunkEntrance, [0, 1], [10, 0]);
+  const chunkOpacity = interpolate(chunkEntrance, [0, 1], [0.45, 1]);
 
   const highlightBg = captionStyle?.highlightBg || theme.accent;
   const highlightText = captionStyle?.highlightText || theme.background;
@@ -111,10 +117,10 @@ export const ViralCaptions: React.FC<ViralCaptionsProps> = ({
     <div
       style={{
         position: 'absolute',
-        bottom: 330,
-        right: 84,
-        left: 124,
-        zIndex: 30,
+        bottom: 350,
+        right: 76,
+        left: 112,
+        zIndex: 35,
         direction: 'rtl',
         display: 'flex',
         justifyContent: 'center',
@@ -125,17 +131,12 @@ export const ViralCaptions: React.FC<ViralCaptionsProps> = ({
         style={{
           transform: `translateY(${chunkY}px)`,
           opacity: chunkOpacity,
-          backgroundColor: 'rgba(7, 11, 20, 0.78)',
-          border: '1.5px solid rgba(255, 255, 255, 0.14)',
-          backdropFilter: 'blur(10px)',
-          borderRadius: 24,
-          padding: '18px 26px',
           display: 'flex',
           flexWrap: 'wrap',
           justifyContent: 'center',
           alignItems: 'center',
-          gap: '10px 12px',
-          boxShadow: '0 14px 36px rgba(0, 0, 0, 0.55)',
+          gap: '8px 12px',
+          padding: '6px 12px',
         }}
       >
         {activeChunk.map((word, idx) => {
@@ -148,29 +149,29 @@ export const ViralCaptions: React.FC<ViralCaptionsProps> = ({
             ? spring({
                 frame: Math.max(0, frame - wordStartFrame),
                 fps,
-                config: { damping: 12, stiffness: 280 },
+                config: { damping: 13, stiffness: 280 },
               })
             : 0;
-          const scale = isActive ? interpolate(pop, [0, 1], [1, 1.09]) : 1;
+          const scale = isActive ? interpolate(pop, [0, 1], [1, 1.07]) : 1;
 
           return (
             <span
               key={`${activeChunkIndex}-${idx}-${word.text}`}
               style={{
                 display: 'inline-block',
-                fontSize: 42,
-                lineHeight: 1.35,
+                fontSize: 44,
+                lineHeight: 1.38,
                 fontWeight: 800,
-                padding: isActive ? '4px 16px' : '4px 6px',
-                borderRadius: 14,
+                padding: isActive ? '4px 18px' : '4px 4px',
+                borderRadius: 16,
                 backgroundColor: isActive ? highlightBg : 'transparent',
                 color: isActive
                   ? highlightText
                   : isPast
                     ? '#FFFFFF'
-                    : 'rgba(248, 250, 252, 0.78)',
+                    : 'rgba(248, 250, 252, 0.48)',
                 transform: `scale(${scale})`,
-                textShadow: isActive ? 'none' : '0 3px 12px rgba(0, 0, 0, 0.85)',
+                textShadow: isActive ? 'none' : '0 4px 18px rgba(0, 0, 0, 0.88)',
               }}
             >
               {word.text}
