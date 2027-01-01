@@ -826,10 +826,16 @@ export async function postProcessDocxBlob(
     zip.file('word/document.xml', docXml);
   }
 
-  // 2b. Repair BiDi English references & scale Latin runs inside word/footnotes.xml
+  // 2b. Fix OMML math, repair BiDi English references & scale Latin runs inside word/footnotes.xml
   const footnotesFile = zip.file('word/footnotes.xml');
   if (footnotesFile) {
     let fnXml = await footnotesFile.async('string');
+    if (fnXml.includes('<m:r>')) {
+      fnXml = fixPersianOmmlRuns(fnXml);
+    }
+    if (fnXml.includes('<m:oMath')) {
+      fnXml = fixStandaloneMathParagraphs(fnXml, style);
+    }
     fnXml = fixBidiLatinRunsAndParentheses(fnXml, style);
     fnXml = scaleEmbeddedLatinRuns(fnXml, style, style.citations.footnoteFontSizePt);
     zip.file('word/footnotes.xml', fnXml);
