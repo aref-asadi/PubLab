@@ -40,19 +40,19 @@
 
 ## یادداشت‌ها
 
-[^p2-1]: Carol Innerst, "'Teach-in' goes all-out in hailing Shakespeare," The Washington Times, May 1, 1996.
-[^p2-2]: Carol Innerst, "Project on '-isms' is causing schisms on 12 campuses," The Washington Times, May 22, 1996.
-[^p2-3]: "Ripe for the dustbin of history," The Washington Times, May 18, 1996.
-[^p2-4]: Peter Baker, "Clinton Vows to Fight for Affirmative Action," The Washington Post, July 18, 1997.
-[^p2-5]: George F. Will, "Subverting Diversity," The Washington Post, March 28, 1996.
-[^p2-6]: Quentin Hardy, "School of Thought: The Unbearable Whiteness of Being," The Wall Street Journal, April 24, 1997.
-[^p2-7]: "Ebonics proponent quits school post," The Washington Times, August 7, 1997.
-[^p2-8]: Rex Bowman, "First Noel comes last in schools; Holidays marked without religion," The Washington Times, December 20, 1996.
-[^p2-9]: Sally Satel, "Psychiatric Apartheid," The Wall Street Journal, May 8, 1996.
-[^p2-10]: William Claiborne, "Kemp Invokes Spirit of Lincoln and Dr. King," The Washington Post, August 16, 1996.
-[^p2-11]: John E. Yang, "House Votes English as Official U.S. Language for First Time," The Washington Post, August 2, 1996.
-[^p2-12]: A study of the 50 most elite colleges and universities showed that foreign language requirements have declined by a third since the 1960s. See "Lowering Higher Education," The Washington Times, March 19, 1996.
-[^p2-13]: See, for example, "Drastic Housing Change Planned At Cornell," New York Times News Service, October 9, 1997.
-[^p2-14]: Ironically, Stanford's public relations strategy itself caused so much bad publicity that it had to be dropped. See Bill Workman, "Stanford Drops Promotional Word List," The San Francisco Chronicle, December 2, 1995.
-[^p2-15]: Robert Greer Cohn, "Books in Brief," National Review, April 22, 1996.
-[^p2-16]: A. J. Bacevich, "Diversity Blues," Crisis, April 1996.
+[^p2-1]: Carol Innerst، "‘Teach-in’ goes all-out in hailing Shakespeare"، *The Washington Times*، ۱ مه ۱۹۹۶.
+[^p2-2]: Carol Innerst، "Project on ‘-isms’ is causing schisms on 12 campuses"، *The Washington Times*، ۲۲ مه ۱۹۹۶.
+[^p2-3]: "Ripe for the dustbin of history"، *The Washington Times*، ۱۸ مه ۱۹۹۶.
+[^p2-4]: Peter Baker، "Clinton Vows to Fight for Affirmative Action"، *The Washington Post*، ۱۸ ژوئیه ۱۹۹۷.
+[^p2-5]: George F. Will، "Subverting Diversity"، *The Washington Post*، ۲۸ مارس ۱۹۹۶.
+[^p2-6]: Quentin Hardy، "School of Thought: The Unbearable Whiteness of Being"، *The Wall Street Journal*، ۲۴ آوریل ۱۹۹۷.
+[^p2-7]: "Ebonics proponent quits school post"، *The Washington Times*، ۷ اوت ۱۹۹۷.
+[^p2-8]: Rex Bowman، "First Noel comes last in schools; Holidays marked without religion"، *The Washington Times*، ۲۰ دسامبر ۱۹۹۶.
+[^p2-9]: Sally Satel، "Psychiatric Apartheid"، *The Wall Street Journal*، ۸ مه ۱۹۹۶.
+[^p2-10]: William Claiborne، "Kemp Invokes Spirit of Lincoln and Dr. King"، *The Washington Post*، ۱۶ اوت ۱۹۹۶.
+[^p2-11]: John E. Yang، "House Votes English as Official U.S. Language for First Time"، *The Washington Post*، ۲ اوت ۱۹۹۶.
+[^p2-12]: پژوهشی در میان ۵۰ کالج و دانشگاه برتر نشان داد که الزامات یادگیری زبان خارجی از دههٔ ۱۹۶۰ به این سو یک‌سوم کاهش یافته است. بنگرید به: "Lowering Higher Education"، *The Washington Times*، ۱۹ مارس ۱۹۹۶.
+[^p2-13]: برای نمونه، بنگرید به: "Drastic Housing Change Planned At Cornell"، *New York Times News Service*، ۹ اکتبر ۱۹۹۷.
+[^p2-14]: به‌طرز کنایه‌آمیزی، خودِ راهبرد روابط عمومی استنفورد آن‌قدر تبلیغات منفی ایجاد کرد که ناچار به کنار گذاشتن آن شدند. بنگرید به: Bill Workman، "Stanford Drops Promotional Word List"، *The San Francisco Chronicle*، ۲ دسامبر ۱۹۹۵.
+[^p2-15]: Robert Greer Cohn، "Books in Brief"، *National Review*، ۲۲ آوریل ۱۹۹۶.
+[^p2-16]: A. J. Bacevich، "Diversity Blues"، *Crisis*، آوریل ۱۹۹۶.
