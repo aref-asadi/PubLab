@@ -148,7 +148,19 @@ function protectMathExpressions(markdown: string): {
       return token;
     });
 
+    out = out.replace(/\\\[([\s\S]+?)\\\]/g, (_m, expr: string) => {
+      const token = `PUBLABMATHDISPLAY${idx++}END`;
+      mathMap.set(token, { expr: expr.trim(), display: true });
+      return token;
+    });
+
     out = out.replace(/(?<!\$)\$(?!\s)([^$\n]+?)(?<!\s)\$(?!\$)/g, (_m, expr: string) => {
+      const token = `PUBLABMATHINLINE${idx++}END`;
+      mathMap.set(token, { expr: expr.trim(), display: false });
+      return token;
+    });
+
+    out = out.replace(/\\\((?!\s)([^\n]+?)(?<!\s)\\\)/g, (_m, expr: string) => {
       const token = `PUBLABMATHINLINE${idx++}END`;
       mathMap.set(token, { expr: expr.trim(), display: false });
       return token;
@@ -1886,25 +1898,46 @@ export async function compileProjectToDocx(
     appendSimpleThesisSection('صورت‌جلسه دفاع از پایان‌نامه', thesis.defenseMinutesText);
   }
 
+  const emptyFootnotes = new Map<string, ParsedFootnote>();
   const footnotes: Record<number, { children: Paragraph[] }> = {};
   footnotesByLabel.forEach((fn) => {
     footnotes[fn.id] = {
-      children: fn.paragraphs.map(
-        (paraText, pIdx) =>
-          new Paragraph({
-            bidirectional: isRtl,
-            alignment: mapAlignment(style.body.alignment, isRtl),
+      children: fn.paragraphs.map((paraText, pIdx) => {
+        const { protectedMarkdown: protectedFnPara, mathMap: fnMathMap } =
+          protectMathExpressions(paraText);
+        const trimmed = protectedFnPara.trim();
+
+        const standaloneMath = fnMathMap.get(trimmed);
+        if (standaloneMath && standaloneMath.display) {
+          return new Paragraph({
+            bidirectional: false,
+            alignment:
+              style.editorial.mathAlignment === 'left'
+                ? AlignmentType.LEFT
+                : AlignmentType.CENTER,
             spacing: {
               before: pIdx > 0 ? ptToTwips(3) : 0,
               after: ptToTwips(2),
-              line: Math.round(style.citations.footnoteLineSpacing * 240),
             },
-            children: createBidiTextRuns(paraText, style, {
-              fontFamily: style.fonts.footnote,
-              sizePt: style.citations.footnoteFontSizePt,
-            }),
-          })
-      ),
+            children: [latexToDocxMath(standaloneMath.expr)],
+          });
+        }
+
+        const inlineTokens = md.parseInline(protectedFnPara, {})[0]?.children ?? [];
+        return new Paragraph({
+          bidirectional: isRtl,
+          alignment: mapAlignment(style.body.alignment, isRtl),
+          spacing: {
+            before: pIdx > 0 ? ptToTwips(3) : 0,
+            after: ptToTwips(2),
+            line: Math.round(style.citations.footnoteLineSpacing * 240),
+          },
+          children: parseInlineRuns(inlineTokens, style, emptyFootnotes, fnMathMap, {
+            fontFamily: style.fonts.footnote,
+            sizePt: style.citations.footnoteFontSizePt,
+          }),
+        });
+      }),
     };
   });
 

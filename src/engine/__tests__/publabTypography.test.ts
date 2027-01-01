@@ -129,6 +129,63 @@ describe('PubLab preset v27-v28 typography, smart STYLEREF, BiDi & ZWNJ', () => 
     expect(combinedHeaders).not.toContain('STYLEREF &quot;Heading 1&quot;');
   });
 
+  it('renders LaTeX math & inline Markdown inside footnotes and scales embedded Latin down inside blockquotes and :::quote blocks', async () => {
+    const publab = getPresetById('book-startuplab-editorial');
+    const project: BookProject = {
+      id: 'test-publab-footnote-math-and-quote-latin',
+      name: 'آزمون پاورقی لاتک و نقل‌قول',
+      updatedAt: '2027-01-01T00:00:00Z',
+      activePresetId: publab.id,
+      style: structuredClone(publab.config),
+      cover: { enabled: false, title: 'آزمون پاورقی لاتک و نقل‌قول', author: '', year: '۱۴۰۵' },
+      bibtex: '',
+      markdown: [
+        '# فصل اول: آزمایش',
+        '',
+        'متن اصلی با ارجاع به پاورقی فرمول‌دار[^1] و پاورقی مستقل[^2].',
+        '',
+        '> در این نقل‌قول عبارت (Free Market) باید کوچک‌تر از متن فارسی باشد.',
+        '',
+        ':::quote',
+        'عبارت لاتین (Creative Destruction) در باکس نقل‌قول.',
+        '— Joseph Schumpeter',
+        ':::',
+        '',
+        '[^1]: رابطه انرژی $E = mc^2$ و همچنین \\(x_1 + x_2\\) با *تأکید ایتالیک* و **تأکید بولد**.',
+        '',
+        '[^2]: $$Rf = \\frac{مسافت}{جبهه}$$',
+      ].join('\n'),
+    };
+
+    const blob = await compileProjectToDocx(project, [], { includeToc: false });
+    const zip = await JSZip.loadAsync(await blob.arrayBuffer());
+    const docXml = (await zip.file('word/document.xml')?.async('string')) ?? '';
+    const footnotesXml = (await zip.file('word/footnotes.xml')?.async('string')) ?? '';
+
+    // 1. Footnote LaTeX rendered to OMML (no raw $ or \( delimiters left behind)
+    expect(footnotesXml).toContain('<m:oMath');
+    expect(footnotesXml).toContain('<m:f>');
+    expect(footnotesXml).toContain('<m:rPr><m:nor/></m:rPr><w:rPr><w:rtl/></w:rPr>');
+    expect(footnotesXml).not.toContain('$E = mc^2$');
+    expect(footnotesXml).not.toContain('\\(x_1 + x_2\\)');
+    expect(footnotesXml).not.toContain('PUBLABMATH');
+    // Inline Markdown inside footnotes rendered properly
+    expect(footnotesXml).toContain('<w:i/>');
+    expect(footnotesXml).toContain('<w:b/>');
+
+    // 2. Embedded Latin inside blockquote & :::quote (10.5pt Persian -> 9pt = 18 half-pt Latin)
+    expect(docXml).toMatch(
+      /<w:rPr>[\s\S]*?w:ascii="Aptos"[\s\S]*?<w:sz w:val="18"\/>[\s\S]*?<\/w:rPr><w:t[^>]*>\(Free Market\)<\/w:t>/
+    );
+    expect(docXml).toMatch(
+      /<w:rPr>[\s\S]*?w:ascii="Aptos"[\s\S]*?<w:sz w:val="18"\/>[\s\S]*?<\/w:rPr><w:t[^>]*>\(Creative Destruction\)<\/w:t>/
+    );
+    // Epigraph attribution Latin (10pt Persian -> 8.5pt = 17 half-pt Latin)
+    expect(docXml).toMatch(
+      /<w:rPr>[\s\S]*?w:ascii="Aptos"[\s\S]*?<w:sz w:val="17"\/>[\s\S]*?<\/w:rPr><w:t[^>]*>Joseph Schumpeter<\/w:t>/
+    );
+  });
+
   it('normalizes Persian ZWNJ safely without breaking unrelated words', () => {
     expect(normalizePersianZwnj('او می شود و نمیتواند و میکند.')).toBe(
       'او می\u200Cشود و نمی\u200Cتواند و می\u200Cکند.'
