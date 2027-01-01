@@ -1040,6 +1040,7 @@ export async function compileProjectToDocx(
           const attribution = lines.length > 1 ? lines[lines.length - 1] : blk.title;
           const epiIndent = mmToTwips(Math.max(14, style.blockquoteIndentMm + 4));
 
+          const quoteInlineTokens = md.parseInline(quoteBody, {})[0]?.children ?? [];
           currentChunk.push(
             new Paragraph({
               bidirectional: isRtl,
@@ -1058,7 +1059,7 @@ export async function compileProjectToDocx(
                   ? { color: 'CBD5E1', space: 8, style: BorderStyle.SINGLE, size: 4 }
                   : undefined,
               },
-              children: createBidiTextRuns(quoteBody, style, {
+              children: parseInlineRuns(quoteInlineTokens, style, footnotesByLabel, mathMap, {
                 sizePt: Math.max(9.5, style.body.fontSizePt - 0.5),
                 italics: true,
                 color: '334155',
@@ -1066,7 +1067,8 @@ export async function compileProjectToDocx(
             })
           );
           if (attribution) {
-            const cleanAttr = attribution.replace(/^[•\-–—]\s*/, '').trim();
+            const cleanAttr = attribution.replace(/^[•\-–—ـ\s]+/, '').trim();
+            const attrInlineTokens = md.parseInline(`— ${cleanAttr}`, {})[0]?.children ?? [];
             currentChunk.push(
               new Paragraph({
                 bidirectional: isRtl,
@@ -1081,7 +1083,7 @@ export async function compileProjectToDocx(
                 border: {
                   bottom: { color: 'CBD5E1', space: 8, style: BorderStyle.SINGLE, size: 4 },
                 },
-                children: createBidiTextRuns(`— ${cleanAttr}`, style, {
+                children: parseInlineRuns(attrInlineTokens, style, footnotesByLabel, mathMap, {
                   sizePt: Math.max(9, style.body.fontSizePt - 1),
                   bold: true,
                   color: '0F4761',

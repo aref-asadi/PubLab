@@ -52,15 +52,19 @@ const JOINED_MI_RE = new RegExp(
 );
 
 /**
- * Normalizes Persian ZWNJ (نیم‌فاصله) for `می‌` / `نمی‌` verb prefixes.
+ * Normalizes Persian ZWNJ (نیم‌فاصله) for `می‌` / `نمی‌` verb prefixes
+ * and converts combining heh-with-hamza (`هٔ` / `ۀ`) to `ه‌ی` so fonts without
+ * OpenType GPOS hamza anchors (e.g. B Mitra) never render dotted-circle glyphs (`◌ٔ`).
  */
 export function normalizePersianZwnj(text: string): string {
-  // 1. Space after `می` / `نمی` before a Persian letter -> ZWNJ
-  let out = text.replace(
+  // 1. Convert `هٔ` (`\u0647\u0654`) and `ۀ` (`\u06C0`) to `ه‌ی` (`ه\u200Cی`)
+  let out = text.replace(/\u0647\u200C?\u0654|\u06C0/g, 'ه\u200Cی');
+  // 2. Space after `می` / `نمی` before a Persian letter -> ZWNJ
+  out = out.replace(
     /(^|[\s(«\[،؛:.!؟\-–—])(ن?می) +([\u0621-\u06CC])/g,
     '$1$2\u200C$3'
   );
-  // 2. High-frequency joined forms (`میشود` -> `می‌شود`, `نمیتواند` -> `نمی‌تواند`)
+  // 3. High-frequency joined forms (`میشود` -> `می‌شود`, `نمیتواند` -> `نمی‌تواند`)
   out = out.replace(JOINED_MI_RE, '$1$2\u200C$3');
   return out;
 }

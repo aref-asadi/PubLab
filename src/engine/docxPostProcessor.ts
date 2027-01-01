@@ -201,7 +201,7 @@ interface ParsedXmlRun {
   text: string;
 }
 
-const SIMPLE_TEXT_RUN_RE = /^<w:r>(?:<w:rPr>([\s\S]*?)<\/w:rPr>)?<w:t(?:\s+[^>]*)?>([\s\S]*?)<\/w:t><\/w:r>$/;
+const SIMPLE_TEXT_RUN_RE = /^<w:r>(?:<w:rPr>([\s\S]*?)<\/w:rPr>)?<w:t(?:\s+[^>]*)?>([^<]*)<\/w:t><\/w:r>$/;
 
 function serializeTextRun(rPr: string, text: string): string {
   const escaped = xmlEscape(text);
