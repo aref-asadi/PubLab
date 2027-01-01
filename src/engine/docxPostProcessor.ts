@@ -368,29 +368,41 @@ function fixBidiLatinRunsAndParentheses(xml: string, style: BookStyleConfig): st
 /**
  * Scales embedded Latin runs (`style.fonts.latinFallback`) down by 1.5pt inside RTL
  * Persian documents whose body size is < 13.5pt (e.g. PubLab B Mitra 11pt -> Aptos 9.5pt,
- * footnote 10pt -> Aptos 8.5pt) to match Persian/Latin visual x-height standards.
+ * blockquote/epigraph 10.5pt -> Aptos 9pt, footnote/attribution 10pt -> Aptos 8.5pt)
+ * to match Persian/Latin visual x-height standards.
+ * Runs in a single pass over `<w:rPr>` blocks so scaled values are never scaled twice.
  * (Documents with body >= 13.5pt such as Alborz 14pt already scale Latin to -2pt = 12pt.)
  */
 function scaleEmbeddedLatinRuns(
   xml: string,
   style: BookStyleConfig,
-  basePt: number
+  baseSizesPt: number | number[]
 ): string {
   if (style.direction !== 'rtl' || !style.fonts.latinFallback || style.body.fontSizePt >= 13.5) {
     return xml;
   }
   const latinFontEsc = xmlEscape(style.fonts.latinFallback);
-  const fromHalfPt = Math.round(basePt * 2);
-  const toHalfPt = Math.round(Math.max(8, basePt - 1.5) * 2);
-  if (toHalfPt >= fromHalfPt) return xml;
+  const sizes = Array.isArray(baseSizesPt) ? baseSizesPt : [baseSizesPt];
+  const halfPtMap = new Map<number, number>();
+  for (const basePt of sizes) {
+    const fromHalfPt = Math.round(basePt * 2);
+    const toHalfPt = Math.round(Math.max(8, basePt - 1.5) * 2);
+    if (toHalfPt < fromHalfPt && !halfPtMap.has(fromHalfPt)) {
+      halfPtMap.set(fromHalfPt, toHalfPt);
+    }
+  }
+  if (halfPtMap.size === 0) return xml;
 
   const fontMarker = `w:ascii="${latinFontEsc}"`;
-  const szFrom = `w:val="${fromHalfPt}"`;
 
   return xml.replace(/<w:rPr>([\s\S]*?)<\/w:rPr>/g, (full, inner: string) => {
     if (!inner.includes(fontMarker)) return full;
     if (inner.includes('<w:rtl/>') || inner.includes('<w:rtl w:val="1"')) return full;
-    if (!inner.includes(szFrom)) return full;
+    const szMatch = inner.match(/<w:sz w:val="(\d+)"\s*\/>/);
+    if (!szMatch) return full;
+    const fromHalfPt = Number(szMatch[1]);
+    const toHalfPt = halfPtMap.get(fromHalfPt);
+    if (toHalfPt === undefined) return full;
     const updated = inner
       .replace(new RegExp(`<w:sz w:val="${fromHalfPt}"\\s*/>`, 'g'), `<w:sz w:val="${toHalfPt}"/>`)
       .replace(
@@ -821,7 +833,11 @@ export async function postProcessDocxBlob(
       docXml = styleSeqFieldRuns(docXml, style);
     }
     docXml = fixBidiLatinRunsAndParentheses(docXml, style);
-    docXml = scaleEmbeddedLatinRuns(docXml, style, style.body.fontSizePt);
+    docXml = scaleEmbeddedLatinRuns(docXml, style, [
+      style.body.fontSizePt,
+      Math.max(9.5, style.body.fontSizePt - 0.5),
+      Math.max(9, style.body.fontSizePt - 1),
+    ]);
     docXml = await fixMirroredHeadersAndFooters(zip, docXml, style);
     zip.file('word/document.xml', docXml);
   }
