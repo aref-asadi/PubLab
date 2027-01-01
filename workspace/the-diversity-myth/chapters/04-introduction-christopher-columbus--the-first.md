@@ -30,13 +30,13 @@
 
 ## یادداشت‌ها
 
-[^intro-1]: Michel de Montaigne, "Of the Cannibals," The Complete Essays (New York: Penguin, 1987).
-[^intro-2]: Eloise Salholz, "Something for Everybody: Clinton's Cabinet is an exercise in diversity," Newsweek, January 4, 1993. Matthew Cooper, "Clinton's focus on diversity: Is the administration more concerned with statistics than success?" U.S. News and World Report, March 20, 1995.
-[^intro-3]: See Patricia Galagan, "Navigating the Differences," Training and Development, April 1993.
-[^intro-4]: Max Boot, "Oppression Studies Go Corporate," The Wall Street Journal, August 24, 1994.
-[^intro-5]: Ibid.
-[^intro-6]: Galagan, supra note 3.
-[^intro-7]: "DK welcomes freshmen to 'real world': 'Pluralism experiment must succeed,'" Campus Report, September 27, 1989.
-[^intro-8]: Jeff Brock, "Kennedy, panelists explore models of multiculturalism," The Stanford Daily, April 20, 1990.
+[^intro-1]: میشل دو مونتنی (Michel de Montaigne)، "Of the Cannibals"، در *The Complete Essays* (نیویورک: Penguin، ۱۹۸۷).
+[^intro-2]: Eloise Salholz، "Something for Everybody: Clinton’s Cabinet is an exercise in diversity"، *Newsweek*، ۴ ژانویه ۱۹۹۳؛ Matthew Cooper، "Clinton’s focus on diversity: Is the administration more concerned with statistics than success?"، *U.S. News and World Report*، ۲۰ مارس ۱۹۹۵.
+[^intro-3]: بنگرید به: Patricia Galagan، "Navigating the Differences"، *Training and Development*، آوریل ۱۹۹۳.
+[^intro-4]: Max Boot، "Oppression Studies Go Corporate"، *The Wall Street Journal*، ۲۴ اوت ۱۹۹۴.
+[^intro-5]: همان.
+[^intro-6]: Galagan، پیشین، پانویس ۳.
+[^intro-7]: "DK welcomes freshmen to ‘real world’: ‘Pluralism experiment must succeed’"، *Campus Report*، ۲۷ سپتامبر ۱۹۸۹.
+[^intro-8]: Jeff Brock، "Kennedy, panelists explore models of multiculturalism"، *استنفورد دیلی* (*The Stanford Daily*)، ۲۰ آوریل ۱۹۹۰.
 
 :::part بخش اول: دانشگاه جدید
